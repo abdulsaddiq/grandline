@@ -38,6 +38,7 @@ export default function PowerSelectorPanel({
 }) {
   const reduced = useReducedMotion();
   const [busyId, setBusyId] = useState(null);
+  const [errorMsg, setErrorMsg] = useState("");
 
   const availableCategories = useMemo(
     () => POWER_CATEGORIES.filter(cat => powers.some(p => p.type === cat.id)),
@@ -72,6 +73,7 @@ export default function PowerSelectorPanel({
     if (power.status === "locked" || power.status === "sealed" || busyId) return;
     const willEquip = !power.equipped;
     setBusyId(power.id);
+    setErrorMsg("");
     try {
       await api("/powers/equip", {
         method: "POST",
@@ -85,6 +87,8 @@ export default function PowerSelectorPanel({
       if (willEquip && onPowerAwaken) {
         onPowerAwaken(power);
       }
+    } catch (err) {
+      setErrorMsg(err?.message || "Could not update equipped power.");
     } finally {
       setBusyId(null);
     }
@@ -93,6 +97,7 @@ export default function PowerSelectorPanel({
   const handleClearLoadout = async () => {
     if (busyId) return;
     setBusyId("clear");
+    setErrorMsg("");
     try {
       if (selectedFruit) {
         await api("/powers/equip", {
@@ -109,6 +114,8 @@ export default function PowerSelectorPanel({
       const updated = await api("/powers");
       setPowers?.(updated);
       onAbilityChange?.(null);
+    } catch (err) {
+      setErrorMsg(err?.message || "Could not clear loadout.");
     } finally {
       setBusyId(null);
     }
@@ -158,6 +165,11 @@ export default function PowerSelectorPanel({
       </div>
 
       {/* Power List */}
+      {errorMsg && (
+        <div className="ps-error-banner" role="alert">
+          {errorMsg}
+        </div>
+      )}
       <div className="ps-power-list">
         {categoryPowers.map(power => {
           const isLocked = power.status === "locked";

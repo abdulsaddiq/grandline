@@ -102,21 +102,38 @@ export default function CharacterInteraction({
 
       {/* Companion body */}
       <g className={isSleeping ? "companion-breathing" : isHolding ? "companion-holding-idle" : "companion-alert"}>
-        {/* Legs / Blue shorts & sandals */}
-        <path d="M68 124 L42 146 L54 152 L82 134 Z" fill="#2d4c7c" stroke="#1b2d4a" strokeWidth="2" />
-        <path d="M90 124 L112 146 L124 142 L106 122 Z" fill="#2d4c7c" stroke="#1b2d4a" strokeWidth="2" />
-        <ellipse cx="38" cy="149" rx="10" ry="5" fill="#c99b5e" stroke="#5c3a1a" strokeWidth="1.5" />
-        <ellipse cx="122" cy="146" rx="10" ry="5" fill="#c99b5e" stroke="#5c3a1a" strokeWidth="1.5" />
+        {/* Legs / Blue cuffed denim shorts & straw sandals */}
+        <path d="M68 124 L44 145 L55 151 L82 133 Z" fill="#2b528c" stroke="#162947" strokeWidth="2" />
+        <path d="M90 124 L111 145 L122 141 L106 122 Z" fill="#2b528c" stroke="#162947" strokeWidth="2" />
+        <path d="M44 142 L56 149" stroke="#f5efe6" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M111 142 L122 138" stroke="#f5efe6" strokeWidth="3.5" strokeLinecap="round" />
+        <ellipse cx="38" cy="149" rx="10" ry="5" fill="#d4a359" stroke="#5c3a1a" strokeWidth="1.6" />
+        <ellipse cx="122" cy="146" rx="10" ry="5" fill="#d4a359" stroke="#5c3a1a" strokeWidth="1.6" />
 
-        {/* Red vest torso */}
+        {/* Chest & X-shaped scar */}
         <path
-          d="M66 84 Q92 78 114 90 L110 128 Q88 134 68 126 Z"
-          fill="#c9362b"
-          stroke="#6b1a14"
-          strokeWidth="2.2"
+          d="M72 86 Q89 82 106 88 L104 125 Q89 129 73 124 Z"
+          fill="#f2c49b"
+          stroke="#6e462a"
+          strokeWidth="1.6"
         />
-        {/* Yellow sash */}
-        <path d="M69 118 Q90 124 109 119 L109 127 Q88 132 69 125 Z" fill="#e5b942" />
+        <path d="M83 97 L95 109 M95 97 L83 109" stroke="#b5654b" strokeWidth="2" strokeLinecap="round" />
+
+        {/* Unbuttoned Red Vest (left & right lapels) */}
+        <path
+          d="M66 84 Q76 81 82 88 L79 126 Q71 128 67 123 Z"
+          fill="#d63228"
+          stroke="#6b1a14"
+          strokeWidth="2.1"
+        />
+        <path
+          d="M96 88 Q103 82 114 90 L110 126 Q102 128 97 125 Z"
+          fill="#d63228"
+          stroke="#6b1a14"
+          strokeWidth="2.1"
+        />
+        {/* Yellow waist sash */}
+        <path d="M68 118 Q89 124 110 119 L110 127 Q88 132 68 125 Z" fill="#f0c43c" stroke="#8a6310" strokeWidth="1.4" />
 
         {/* Shoulder anchors used by LuffyRubberArms to track exact world coordinates */}
         <circle ref={leftShoulderRef} cx="68" cy="90" r="5" fill="#f2c49b" stroke="#6e462a" strokeWidth="1.6" />
@@ -147,13 +164,25 @@ export default function CharacterInteraction({
           {/* Head anchor for bonk impact star */}
           <circle ref={headRef} cx="88" cy="43" r="2" fill="transparent" />
 
-          {/* Head */}
-          <circle cx="88" cy="68" r="21" fill="#f2c49b" stroke="#6e462a" strokeWidth="2" />
-          {/* Iconic scar under left eye */}
-          <path d="M77 72 L81 74" stroke="#7a3228" strokeWidth="1.4" strokeLinecap="round" />
+          {/* Neck */}
+          <rect x="83" y="82" width="10" height="8" rx="3" fill="#e5b084" />
 
-          {/* Dark hair tufts */}
-          <path d="M67 66 Q65 50 82 47 Q96 44 108 55 Q104 64 98 62 Q84 58 67 66 Z" fill="#1e1b18" />
+          {/* Head */}
+          <path
+            d="M68 65 C68 51 77 45 88 45 C99 45 108 51 108 65 C108 79 98 88 88 88 C78 88 68 79 68 65 Z"
+            fill="#f2c49b"
+            stroke="#6e462a"
+            strokeWidth="2"
+          />
+          {/* Iconic scar with two stitches under left eye */}
+          <path d="M74 72 Q78 75 82 74" fill="none" stroke="#7a3228" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M76 71.5 L75.5 75 M80 72 L79.5 75.5" stroke="#7a3228" strokeWidth="1.1" strokeLinecap="round" />
+
+          {/* Spiky anime black hair tufts */}
+          <path
+            d="M66 66 L63 58 L69 57 L67 49 L76 51 L82 43 L89 49 L95 43 L100 51 L108 49 L106 57 L111 60 L106 66 Q98 58 88 59 Q76 58 66 66 Z"
+            fill="#181615"
+          />
 
           {/* Eyes & Expression */}
           {isSleeping ? (

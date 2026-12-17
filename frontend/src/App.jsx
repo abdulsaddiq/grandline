@@ -10,6 +10,7 @@ import WorldEnvironment from "./components/world/WorldEnvironment";
 import WorldNavigation from "./components/world/WorldNavigation";
 import CharacterInteraction from "./components/world/CharacterInteraction";
 import CharacterChatOverlay from "./components/world/CharacterChatOverlay";
+import WorldObjects from "./components/world/WorldObjects";
 import "./index.css";
 import "./styles/world.css";
 
@@ -253,6 +254,12 @@ export default function App() {
           </motion.div>
         )}
       </main>
+
+      <WorldObjects
+        onNavigate={handleNavigate}
+        bounty={bounty}
+        hidden={chatOpen || page !== "chat"}
+      />
 
       <CharacterInteraction
         state={companionState}
