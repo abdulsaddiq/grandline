@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+sqlalchemy
+pydantic
+pydantic-settings
+httpx
+
+pypdf
+python-docx
+openpyxl
+faster-whisper
