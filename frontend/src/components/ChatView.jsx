@@ -10,7 +10,6 @@ import {
   Mic,
   Music,
   PanelRightClose,
-  Paperclip,
   Pause,
   Play,
   Send,
@@ -697,7 +696,7 @@ export default function ChatView({
             title="Attach media or document"
             aria-label="Attach file"
           >
-            <Paperclip size={17} />
+            <Anchor size={17} />
           </button>
           {attachMenuOpen && (
             <div className="attach-menu" role="menu">

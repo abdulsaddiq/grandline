@@ -180,7 +180,7 @@ export default function PowerSelectorPanel({
               >
                 <div className="ps-power-icon">
                   {power.type === "devil_fruit" ? (
-                    <DevilFruitArt id={power.id} size={36} />
+                    <DevilFruitArt id={power.id} size={36} bitten={isEquipped} />
                   ) : (
                     <HakiIllustration id={power.id} size={34} />
                   )}
@@ -231,7 +231,7 @@ export default function PowerSelectorPanel({
                 exit={reduced ? { opacity: 0 } : { x: -20, scale: 0.7, opacity: 0 }}
                 transition={{ type: "spring", stiffness: 280, damping: 18 }}
               >
-                <DevilFruitArt id={selectedFruit.id} size={32} />
+                <DevilFruitArt id={selectedFruit.id} size={32} bitten />
               </motion.div>
             ) : (
               <div className="ps-combo-empty">No Fruit</div>

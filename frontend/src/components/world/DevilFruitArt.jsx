@@ -36,9 +36,10 @@ const FRUIT_PALETTES = {
   yami: { body: "#6d28d9", shade: "#2e1065", swirl: "#ddd6fe", stem: "#15803d", shape: "pineapple" },
 };
 
-export default function DevilFruitArt({ id, size = 72, className = "" }) {
+export default function DevilFruitArt({ id, size = 72, bitten = false, className = "" }) {
   const p = FRUIT_PALETTES[id] || FRUIT_PALETTES.gomu;
   const gradId = `df-grad-${id}-${size}`;
+  const maskId = `df-bite-mask-${id}-${size}`;
 
   return (
     <svg
@@ -53,7 +54,18 @@ export default function DevilFruitArt({ id, size = 72, className = "" }) {
           <stop offset="0%" stopColor={p.body} />
           <stop offset="100%" stopColor={p.shade} />
         </radialGradient>
+        {bitten && (
+          <mask id={maskId}>
+            <rect x="0" y="0" width="80" height="80" fill="white" />
+            {/* Scalloped physical bite mark carved out of the upper-right of the fruit */}
+            <circle cx="57" cy="30" r="6.5" fill="black" />
+            <circle cx="62" cy="37" r="6.8" fill="black" />
+            <circle cx="59" cy="45" r="6" fill="black" />
+          </mask>
+        )}
       </defs>
+
+      <g mask={bitten ? `url(#${maskId})` : undefined}>
 
       {/* Curled Devil Fruit Stem */}
       <path
@@ -141,6 +153,18 @@ export default function DevilFruitArt({ id, size = 72, className = "" }) {
         strokeLinecap="round"
         opacity="0.85"
       />
+      </g>
+
+      {/* Subtle inner flesh rim along the bite mark when consumed/equipped */}
+      {bitten && (
+        <path
+          d="M52 25 C50 30 52 34 55 37 C52 40 52 45 55 49"
+          fill="none"
+          stroke="#fff3d6"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+      )}
     </svg>
   );
 }

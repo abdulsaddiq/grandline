@@ -3,6 +3,11 @@ import { motion, useReducedMotion } from "framer-motion";
 import { AlertTriangle, BookOpen, Eye, EyeOff, RotateCcw, Search, Sparkles } from "lucide-react";
 import { HakiIllustration } from "../assets/illustrations";
 import { CLASSIFICATION_ORDER, DEVIL_FRUITS } from "../data/devilFruits";
+import {
+  HAKI_ENCYCLOPEDIA,
+  OTHER_POWERS_ENCYCLOPEDIA,
+  OTHER_POWER_CATEGORIES,
+} from "../data/worldPowers";
 import DevilFruitArt from "./world/DevilFruitArt";
 
 export default function EncyclopediaView({ powers, setPowers, showType, onOpenExam, onPowerAwaken, api }) {
@@ -18,8 +23,12 @@ export default function EncyclopediaView({ powers, setPowers, showType, onOpenEx
   const [showSpoilers, setShowSpoilers] = useState(false);
   const [revealedIds, setRevealedIds] = useState(() => new Set());
   const [selectedFruitId, setSelectedFruitId] = useState("gomu");
-
-  const visibleHaki = powers.filter(p => p.type === "haki");
+  const [equipBusy, setEquipBusy] = useState(false);
+  const [equipError, setEquipError] = useState("");
+  const [hakiSection, setHakiSection] = useState("haki"); // "haki" | "other"
+  const [selectedHakiId, setSelectedHakiId] = useState("observation");
+  const [otherCategory, setOtherCategory] = useState("All");
+  const [selectedOtherId, setSelectedOtherId] = useState("rokushiki");
 
   const powerMap = useMemo(() => {
     const map = new Map();
@@ -93,72 +102,256 @@ export default function EncyclopediaView({ powers, setPowers, showType, onOpenEx
   };
 
   const equip = async power => {
+    if (equipBusy) return;
+    setEquipBusy(true);
+    setEquipError("");
     const willEquip = !power.equipped;
-    await api("/powers/equip", {
-      method: "POST",
-      body: JSON.stringify({ power_id: power.id, equip: willEquip }),
-    });
-    const updated = await api("/powers");
-    setPowers(updated);
-    if (willEquip && onPowerAwaken) {
-      onPowerAwaken(power);
+    try {
+      await api("/powers/equip", {
+        method: "POST",
+        body: JSON.stringify({ power_id: power.id, equip: willEquip }),
+      });
+      const updated = await api("/powers");
+      setPowers(updated);
+      if (willEquip && onPowerAwaken) {
+        onPowerAwaken(power);
+      }
+    } catch (err) {
+      setEquipError(err?.message || "Could not update equipped power.");
+    } finally {
+      setEquipBusy(false);
     }
   };
 
   if (isHaki) {
+    const selectedHakiEntry =
+      HAKI_ENCYCLOPEDIA.find(h => h.id === selectedHakiId) || HAKI_ENCYCLOPEDIA[0];
+    const hakiProg = selectedHakiEntry.implemented ? powerMap.get(selectedHakiEntry.id) : null;
+    const equippedHaki = powers.find(p => p.type === "haki" && p.equipped);
+
+    const filteredOther =
+      otherCategory === "All"
+        ? OTHER_POWERS_ENCYCLOPEDIA
+        : OTHER_POWERS_ENCYCLOPEDIA.filter(o => o.category === otherCategory);
+    const selectedOther =
+      filteredOther.find(o => o.id === selectedOtherId) || filteredOther[0] || OTHER_POWERS_ENCYCLOPEDIA[0];
+
     return (
       <main className="content-page haki-sanctuary">
         <div className="page-heading">
           <div>
-            <small>WILLPOWER DISCIPLINE</small>
-            <h1>Haki Training Grounds</h1>
+            <small>WILLPOWER DISCIPLINE &amp; COMBAT ARCHIVE</small>
+            <h1>Haki &amp; World Powers</h1>
+          </div>
+          <div className="df-class-tabs" role="tablist" aria-label="Power System Section">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={hakiSection === "haki"}
+              className={`df-class-tab ${hakiSection === "haki" ? "active" : ""}`}
+              onClick={() => setHakiSection("haki")}
+            >
+              Haki Disciplines
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={hakiSection === "other"}
+              className={`df-class-tab ${hakiSection === "other" ? "active" : ""}`}
+              onClick={() => setHakiSection("other")}
+            >
+              Other Abilities &amp; Styles
+            </button>
           </div>
         </div>
 
-        <div className="haki-grid">
-          {visibleHaki.map(power => (
-            <motion.article
-              key={power.id}
-              className={`power-card haki-card haki-${power.id} ${power.equipped ? "equipped" : ""}`}
-              whileHover={reduced ? undefined : { y: -4 }}
+        {hakiSection === "haki" ? (
+          <>
+            <div className="haki-scroll-grid">
+              {HAKI_ENCYCLOPEDIA.map(entry => {
+                const prog = entry.implemented ? powerMap.get(entry.id) : null;
+                const isSelected = selectedHakiEntry.id === entry.id;
+                return (
+                  <motion.article
+                    key={entry.id}
+                    className={`haki-scroll-card haki-${entry.id} ${prog?.equipped ? "equipped" : ""} ${
+                      isSelected ? "selected" : ""
+                    }`}
+                    whileHover={reduced ? undefined : { y: -3 }}
+                    onClick={() => setSelectedHakiId(entry.id)}
+                  >
+                    <div className="haki-scroll-art">
+                      <HakiIllustration id={entry.id === "conquerors" ? "armament" : entry.id} size={64} />
+                    </div>
+                    <div className="haki-scroll-meta">
+                      <h3>{entry.name}</h3>
+                      <span className="df-jp-name">{entry.japaneseName}</span>
+                      {prog ? (
+                        <span className={`df-prog-dot ${prog.equipped ? "equipped" : prog.status}`}>
+                          {prog.equipped ? "Equipped" : prog.status}
+                        </span>
+                      ) : (
+                        <span className="df-badge record-only">Encyclopedia Record</span>
+                      )}
+                    </div>
+                  </motion.article>
+                );
+              })}
+            </div>
+
+            <motion.section
+              key={selectedHakiEntry.id}
+              className="df-detail-panel haki-detail-scroll"
+              initial={reduced ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
             >
-              <div className="power-visual">
-                <div className={`haki-aura haki-aura-${power.id}`}>
-                  <HakiIllustration id={power.id} size={76} />
-                </div>
-              </div>
-              <div className="power-card-copy">
-                <div className="power-tags">
-                  <span>{power.category}</span>
-                  <b>{power.rarity}</b>
-                </div>
-                <h2>{power.name}</h2>
-                <p>{power.description}</p>
-                <small>{power.personality}</small>
-                <div className="card-actions" onClick={e => e.stopPropagation()}>
-                  {power.status === "locked" ? (
-                    <button className="outline" onClick={() => onOpenExam(power.id)}>
-                      Take examination
-                    </button>
-                  ) : power.status === "sealed" ? (
-                    <button className="outline" onClick={() => onOpenExam(power.id)}>
-                      Recover by exam
-                    </button>
+              <div className="df-detail-body">
+                <div className="df-detail-badges">
+                  <span className="df-badge">{selectedHakiEntry.japaneseName}</span>
+                  {hakiProg ? (
+                    <em className={`status-pill ${hakiProg.status}`}>
+                      {hakiProg.equipped ? "Equipped" : hakiProg.status}
+                    </em>
                   ) : (
-                    <button className={power.equipped ? "outline" : "primary"} onClick={() => equip(power)}>
-                      {power.equipped ? "Unequip" : "Equip"}
-                    </button>
+                    <span className="df-badge record-only">Encyclopedia Record (Not Equippable)</span>
                   )}
                 </div>
+                <h2>{selectedHakiEntry.name}</h2>
+                <p className="df-desc">{selectedHakiEntry.description}</p>
+
+                <div className="df-facts-grid">
+                  <div>
+                    <small>BASIC APPLICATIONS</small>
+                    <ul>
+                      {selectedHakiEntry.basicApplications.map((a, i) => (
+                        <li key={i}>{a}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <small>ADVANCED APPLICATIONS</small>
+                    <ul>
+                      {selectedHakiEntry.advancedApplications.map((a, i) => (
+                        <li key={i}>{a}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <small>BASIC VS ADVANCED DISTINCTION</small>
+                    <p>{selectedHakiEntry.distinction}</p>
+                  </div>
+                  <div>
+                    <small>KNOWN USERS</small>
+                    <p>{selectedHakiEntry.knownUsers.join(", ")}</p>
+                  </div>
+                </div>
+
+                {hakiProg && (
+                  <div className="encyclopedia-actions">
+                    {equipError && <p className="df-equip-error">{equipError}</p>}
+                    {hakiProg.status === "locked" ? (
+                      <button className="primary" onClick={() => onOpenExam(hakiProg.id)}>
+                        Take Examination / Unlock
+                      </button>
+                    ) : hakiProg.status === "sealed" ? (
+                      <button className="primary" onClick={() => onOpenExam(hakiProg.id)}>
+                        Recover through Examination
+                      </button>
+                    ) : (
+                      <button
+                        className={hakiProg.equipped ? "outline" : "primary"}
+                        disabled={equipBusy}
+                        onClick={() => equip(hakiProg)}
+                      >
+                        {equipBusy
+                          ? "Updating..."
+                          : hakiProg.equipped
+                          ? "Unequip Haki"
+                          : equippedHaki && equippedHaki.id !== hakiProg.id
+                          ? `Replace ${equippedHaki.name}`
+                          : "Equip Haki"}
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
-            </motion.article>
-          ))}
-        </div>
+            </motion.section>
+          </>
+        ) : (
+          <>
+            <div className="df-class-tabs" role="tablist" aria-label="Other Power Categories">
+              {OTHER_POWER_CATEGORIES.map(cat => (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={otherCategory === cat}
+                  className={`df-class-tab ${otherCategory === cat ? "active" : ""}`}
+                  onClick={() => setOtherCategory(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="haki-scroll-grid">
+              {filteredOther.map(item => (
+                <motion.article
+                  key={item.id}
+                  className={`haki-scroll-card ${selectedOther.id === item.id ? "selected" : ""}`}
+                  whileHover={reduced ? undefined : { y: -3 }}
+                  onClick={() => setSelectedOtherId(item.id)}
+                >
+                  <div className="haki-scroll-meta">
+                    <span className="df-plate-mini">{item.category}</span>
+                    <h3>{item.name}</h3>
+                    <span className="df-badge record-only">Encyclopedia Record</span>
+                  </div>
+                </motion.article>
+              ))}
+            </div>
+
+            {selectedOther && (
+              <motion.section
+                key={selectedOther.id}
+                className="df-detail-panel haki-detail-scroll"
+                initial={reduced ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <div className="df-detail-body">
+                  <div className="df-detail-badges">
+                    <span className="df-badge">{selectedOther.category}</span>
+                    <span className="df-badge record-only">Encyclopedia Record</span>
+                  </div>
+                  <h2>{selectedOther.name}</h2>
+                  <p className="df-desc">{selectedOther.description}</p>
+                  <div className="df-facts-grid">
+                    <div>
+                      <small>TECHNIQUES &amp; TRAITS</small>
+                      <ul>
+                        {selectedOther.techniques.map((t, i) => (
+                          <li key={i}>{t}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div>
+                      <small>KNOWN PRACTITIONERS</small>
+                      <p>{selectedOther.knownUsers.join(", ")}</p>
+                    </div>
+                  </div>
+                </div>
+              </motion.section>
+            )}
+          </>
+        )}
       </main>
     );
   }
 
   const progressionPower = selectedFruit ? powerMap.get(selectedFruit.id) : null;
+  const equippedFruit = powers.find(p => p.type === "devil_fruit" && p.equipped);
   const isSpoilerGated =
     selectedFruit?.spoilerLevel === "major" && !showSpoilers && !revealedIds.has(selectedFruit.id);
 
@@ -265,7 +458,9 @@ export default function EncyclopediaView({ powers, setPowers, showType, onOpenEx
           transition={{ duration: 0.22 }}
         >
           <div className="df-detail-art">
-            <DevilFruitArt id={selectedFruit.id} size={112} />
+            <div className="df-detail-plate">
+              <DevilFruitArt id={selectedFruit.id} size={112} bitten={Boolean(progressionPower?.equipped)} />
+            </div>
             <span className="df-brass-plate">{selectedFruit.classification}</span>
           </div>
 
@@ -354,20 +549,28 @@ export default function EncyclopediaView({ powers, setPowers, showType, onOpenEx
 
             {progressionPower && (
               <div className="encyclopedia-actions">
+                {equipError && <p className="df-equip-error">{equipError}</p>}
                 {progressionPower.status === "locked" ? (
                   <button className="primary" onClick={() => onOpenExam(progressionPower.id)}>
-                    Take Examination
+                    Take Examination / Unlock
                   </button>
                 ) : progressionPower.status === "sealed" ? (
                   <button className="primary" onClick={() => onOpenExam(progressionPower.id)}>
-                    Recover by Exam
+                    Recover through Examination
                   </button>
                 ) : (
                   <button
                     className={progressionPower.equipped ? "outline" : "primary"}
+                    disabled={equipBusy}
                     onClick={() => equip(progressionPower)}
                   >
-                    {progressionPower.equipped ? "Unequip Fruit" : "Equip Fruit"}
+                    {equipBusy
+                      ? "Updating..."
+                      : progressionPower.equipped
+                      ? "Unequip Fruit"
+                      : equippedFruit && equippedFruit.id !== progressionPower.id
+                      ? `Replace ${equippedFruit.name}`
+                      : "Equip Fruit"}
                   </button>
                 )}
               </div>
@@ -385,34 +588,35 @@ export default function EncyclopediaView({ powers, setPowers, showType, onOpenEx
           </button>
         </div>
       ) : (
-        <div className="df-grid">
+        <div className="df-plate-grid">
           {filteredFruits.map(fruit => {
             const isSelected = selectedFruit?.id === fruit.id;
             const prog = powerMap.get(fruit.id);
+            const isBitten = Boolean(prog?.equipped);
             return (
               <motion.article
                 key={fruit.id}
-                className={`df-card class-${fruit.classification.toLowerCase()} ${isSelected ? "selected" : ""}`}
-                whileHover={reduced ? undefined : { y: -3 }}
-                whileTap={reduced ? undefined : { scale: 0.99 }}
+                className={`df-serving-plate class-${fruit.classification.toLowerCase()} ${isSelected ? "selected" : ""} ${
+                  isBitten ? "is-equipped" : ""
+                }`}
+                whileHover={reduced ? undefined : { y: -4 }}
+                whileTap={reduced ? undefined : { scale: 0.98 }}
                 onClick={() => setSelectedFruitId(fruit.id)}
               >
-                <div className="df-card-top">
-                  <DevilFruitArt id={fruit.id} size={64} />
-                  <div className="df-card-badges">
-                    <span className="df-plate-mini">{fruit.classification}</span>
-                    {prog && (
-                      <span className={`df-prog-dot ${prog.equipped ? "equipped" : prog.status}`}>
-                        {prog.equipped ? "Equipped" : prog.status}
-                      </span>
-                    )}
+                <div className="df-plate-dish">
+                  <div className="df-plate-inner">
+                    <DevilFruitArt id={fruit.id} size={72} bitten={isBitten} />
                   </div>
+                  {prog && (
+                    <span className={`df-prog-dot ${prog.equipped ? "equipped" : prog.status}`}>
+                      {prog.equipped ? "Equipped" : prog.status}
+                    </span>
+                  )}
                 </div>
-                <h3>{fruit.name}</h3>
-                <p className="df-card-sub">{fruit.subClassification}</p>
-                <p className="df-card-user">
-                  {fruit.knownUsers[0] || fruit.formerUsers[0] || "Unknown User"}
-                </p>
+                <div className="df-plate-nameplate">
+                  <h3>{fruit.name}</h3>
+                  <span className="df-plate-mini">{fruit.classification}</span>
+                </div>
               </motion.article>
             );
           })}
