@@ -87,7 +87,15 @@ const WELCOME_MESSAGE = {
   content: "Welcome aboard the Thousand Sunny. The Log Pose is steady—what course shall we chart today?",
 };
 
-export default function ChatView({ powers, setPage, api, activeConversationId, onConversationChange }) {
+export default function ChatView({
+  powers,
+  setPage,
+  api,
+  activeConversationId,
+  onConversationChange,
+  embedded = false,
+  onLoadingChange,
+}) {
   const reduced = useReducedMotion();
   const equipped = powers.filter(p => p.equipped);
   const [messages, setMessages] = useState([WELCOME_MESSAGE]);
@@ -316,6 +324,10 @@ export default function ChatView({ powers, setPage, api, activeConversationId, o
   );
 
   useEffect(() => {
+    onLoadingChange?.(loading);
+  }, [loading, onLoadingChange]);
+
+  useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   }, [messages, loading, reduced]);
 
@@ -424,22 +436,26 @@ export default function ChatView({ powers, setPage, api, activeConversationId, o
     setMessages([{ role: "assistant", content: "A fresh Log Pose route is open. Where shall we sail?" }]);
   };
 
+  const Wrapper = embedded ? "div" : "main";
+
   return (
-    <main className="chat-page">
-      <header className="chat-header">
-        <div className="chat-header-meta">
-          <div className="ship-badge">
-            <CompassRose size={18} />
-            <span>GRAND LINE · QUARTERDECK</span>
+    <Wrapper className={`chat-page ${embedded ? "chat-page-embedded" : ""}`}>
+      {!embedded && (
+        <header className="chat-header">
+          <div className="chat-header-meta">
+            <div className="ship-badge">
+              <CompassRose size={18} />
+              <span>GRAND LINE · QUARTERDECK</span>
+            </div>
+            <strong>
+              {fruit?.name || "Unawakened"} <span>+</span> {haki?.name || "No Haki"}
+            </strong>
           </div>
-          <strong>
-            {fruit?.name || "Unawakened"} <span>+</span> {haki?.name || "No Haki"}
-          </strong>
-        </div>
-        <button className="clear-chat-btn" onClick={startNewVoyage}>
-          New Voyage
-        </button>
-      </header>
+          <button className="clear-chat-btn" onClick={startNewVoyage}>
+            New Voyage
+          </button>
+        </header>
+      )}
 
       <div className="messages">
         {messages.map((message, index) => (
@@ -735,6 +751,6 @@ export default function ChatView({ powers, setPage, api, activeConversationId, o
         <span>Den Den Mushi relay · Verify critical navigation charts.</span>
         <button onClick={() => setPage("fruits")}>Devil Fruit Encyclopedia</button>
       </div>
-    </main>
+    </Wrapper>
   );
 }

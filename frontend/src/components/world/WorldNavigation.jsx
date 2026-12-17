@@ -26,7 +26,7 @@ const NAV_ITEMS = [
   { id: "profile", Icon: UserRound, label: "Wanted Poster", subtitle: "Bounty" },
 ];
 
-export default function WorldNavigation({ page, setPage, bounty, onNewVoyage }) {
+export default function WorldNavigation({ page, setPage, onReturnHome, bounty, onNewVoyage }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleSelect = (id) => {
@@ -34,11 +34,17 @@ export default function WorldNavigation({ page, setPage, bounty, onNewVoyage }) 
     setMobileOpen(false);
   };
 
+  const handleBrand = () => {
+    if (onReturnHome) onReturnHome();
+    else setPage("chat");
+    setMobileOpen(false);
+  };
+
   return (
     <>
       {/* Desktop & Tablet Wooden Navigation Board */}
       <aside className="world-nav-board" aria-label="World Navigation">
-        <div className="world-brand-plaque" onClick={() => handleSelect("chat")} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && handleSelect("chat")}>
+        <div className="world-brand-plaque" onClick={handleBrand} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && handleBrand()}>
           <div className="brass-compass-badge">
             <CompassRose size={22} />
           </div>
@@ -82,7 +88,7 @@ export default function WorldNavigation({ page, setPage, bounty, onNewVoyage }) 
 
       {/* Mobile Compact Wooden Top Bar + Parchment Drawer */}
       <header className="world-mobile-bar">
-        <button className="mobile-brand-btn" onClick={() => handleSelect("chat")}>
+        <button className="mobile-brand-btn" onClick={handleBrand}>
           <CompassRose size={18} />
           <span>GRAND LINE</span>
         </button>

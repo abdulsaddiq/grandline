@@ -3,7 +3,8 @@
  *
  * Categories:
  * - backgrounds: Beach, ocean, sky, and deck layers
- * - characters: Companion sprites/artwork (Stage 2)
+ * - characters: Companion artwork slots (original SVG companion by default;
+ *   user-supplied official character sprites can be wired here)
  * - devilFruits: Canon Devil Fruit illustrations (Stage 3)
  * - hakiEffects: Haki aura & visual overlays (Stage 4)
  * - wantedPosters: Profile poster frames & stamps (Stage 5)
@@ -31,11 +32,28 @@ export const WORLD_ASSETS = {
     woodenDeck: "procedural://weathered-deck",
     compass: "procedural://brass-compass",
     barrel: "procedural://oak-barrel",
+    denDenMushi: "procedural://den-den-mushi",
   },
   characters: {
-    // Stage 2: Add supplied character artwork paths here
-    companionIdle: null,
-    companionAwake: null,
+    defaultCompanion: "luffy",
+    companions: {
+      luffy: {
+        name: "Monkey D. Luffy",
+        role: "Straw Hat Captain",
+        sleepPrompt: "Wake Luffy to open the Den Den Mushi",
+        awakeLabel: "Shishishi! Ready to set sail!",
+        suppliedSleepingSrc: null,
+        suppliedAwakeSrc: null,
+      },
+      zoro: {
+        name: "Roronoa Zoro",
+        role: "First Mate",
+        sleepPrompt: "Wake Zoro to open the Den Den Mushi",
+        awakeLabel: "Hm? Need a navigator or a swordsman?",
+        suppliedSleepingSrc: null,
+        suppliedAwakeSrc: null,
+      },
+    },
   },
   devilFruits: {},
   hakiEffects: {},
