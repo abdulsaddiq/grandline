@@ -1018,3 +1018,688 @@
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   STAGE 3 — POWER SELECTOR BOARD & DEVIL FRUIT ENCYCLOPEDIA
+   ========================================================================== */
+
+.den-chat-workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+
+.den-powers-toggle {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  background: rgba(24, 13, 6, 0.5);
+  color: #f7ebd2;
+  border: 1px solid rgba(212, 174, 114, 0.45);
+  border-radius: 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-weight: 700;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.power-selector-board {
+  width: 244px;
+  min-width: 244px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: linear-gradient(180deg, #4b2c17 0%, #382010 100%);
+  border-right: 2px solid #8c622e;
+  color: #f7ebd2;
+  overflow-y: auto;
+}
+
+.ps-board-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ps-board-header small {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: #d9b677;
+  font-weight: 700;
+}
+
+.ps-board-header strong {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.9rem;
+}
+
+.ps-mobile-close {
+  display: none;
+  background: rgba(24, 13, 6, 0.5);
+  border: 1px solid rgba(212, 174, 114, 0.4);
+  color: #f7ebd2;
+  border-radius: 6px;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.ps-category-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.ps-cat-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border-radius: 6px;
+  background: rgba(244, 228, 195, 0.1);
+  border: 1px solid rgba(212, 174, 114, 0.25);
+  color: #e8d3a8;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ps-cat-tab.active {
+  background: linear-gradient(180deg, #f3e4c3 0%, #dfc28e 100%);
+  color: #2e1b0d;
+  border-color: #9e6f31;
+}
+
+.ps-power-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ps-power-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(24, 13, 6, 0.35);
+  border: 1px solid rgba(212, 174, 114, 0.25);
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.ps-power-item.selected {
+  background: rgba(216, 155, 60, 0.22);
+  border-color: #f0c46c;
+  box-shadow: 0 0 0 1px rgba(240, 196, 108, 0.35);
+}
+
+.ps-power-item.locked {
+  opacity: 0.72;
+}
+
+.ps-power-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  color: inherit;
+  text-align: left;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.ps-power-btn:disabled {
+  cursor: not-allowed;
+}
+
+.ps-power-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.ps-power-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ps-power-name {
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ps-state-tag {
+  font-size: 0.65rem;
+  color: #d7bc8a;
+}
+
+.ps-state-tag.equipped {
+  color: #fde047;
+  font-weight: 700;
+}
+
+.ps-exam-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: #8f2d24;
+  color: #fff6e5;
+  border: 1px solid #d9776c;
+  font-size: 0.66rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ps-combination-box {
+  margin-top: auto;
+  padding: 8px;
+  background: rgba(24, 13, 6, 0.48);
+  border: 1px solid rgba(212, 174, 114, 0.32);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-combo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: #d9b677;
+  font-weight: 700;
+}
+
+.ps-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  color: #f3d28b;
+  font-size: 0.66rem;
+  cursor: pointer;
+}
+
+.ps-combo-stage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(250, 241, 222, 0.08);
+  border: 1px dashed rgba(212, 174, 114, 0.35);
+}
+
+.ps-combo-stage.combined {
+  background: radial-gradient(circle, rgba(245, 196, 81, 0.25) 0%, rgba(24, 13, 6, 0.35) 100%);
+  border-style: solid;
+  border-color: #f0c46c;
+}
+
+.ps-combo-node {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(250, 241, 222, 0.14);
+}
+
+.ps-combo-core {
+  color: #fde047;
+  display: grid;
+  place-items: center;
+}
+
+.ps-combo-empty {
+  font-size: 0.65rem;
+  color: #b59969;
+  padding: 6px 4px;
+}
+
+.ps-abilities-section small {
+  display: block;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: #d9b677;
+  margin-bottom: 5px;
+}
+
+.ps-abilities-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ps-ability-pill {
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(244, 228, 195, 0.12);
+  border: 1px solid rgba(212, 174, 114, 0.35);
+  color: #f5e7cb;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ps-ability-pill.active {
+  background: #d89b3c;
+  color: #241307;
+  border-color: #fff3b0;
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .den-powers-toggle {
+    display: inline-flex;
+  }
+
+  .power-selector-board {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 25;
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    box-shadow: 8px 0 24px rgba(18, 10, 4, 0.6);
+  }
+
+  .power-selector-board.mobile-open {
+    transform: translateX(0);
+  }
+
+  .ps-mobile-close {
+    display: grid;
+    place-items: center;
+  }
+}
+
+@media (max-width: 720px) {
+  .den-powers-toggle span {
+    display: none;
+  }
+
+  .den-title-row strong {
+    font-size: 0.84rem;
+    white-space: nowrap;
+  }
+
+  .den-power-line {
+    display: none;
+  }
+}
+
+/* ---------- Devil Fruit Encyclopedia ---------- */
+.df-encyclopedia {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.df-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.df-spoiler-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #ead4a6;
+  border: 1px solid #9d7238;
+  color: #362112;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.df-spoiler-toggle.active {
+  background: #462814;
+  color: #f6d584;
+}
+
+.df-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: rgba(244, 228, 195, 0.75);
+  border: 1.5px solid #b18445;
+  border-radius: 10px;
+}
+
+.df-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: #fffaf0;
+  border: 1.5px solid #b18445;
+  border-radius: 8px;
+}
+
+.df-search-box input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.88rem;
+  color: #2b1d12;
+}
+
+.df-class-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.df-class-tab {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #ead4a6;
+  border: 1px solid #b18445;
+  color: #362112;
+  font-family: "Cinzel", Georgia, serif;
+  font-weight: 700;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.df-class-tab.active {
+  background: #462814;
+  color: #f6d584;
+  border-color: #9e6f31;
+}
+
+.df-select-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.df-select-row select {
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid #b18445;
+  background: #fffaf0;
+  color: #2b1d12;
+  font-size: 0.78rem;
+}
+
+.df-result-count {
+  margin-left: auto;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #5d3c1c;
+}
+
+.df-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: #8f2d24;
+  color: #fff6e5;
+  border: none;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.df-detail-panel {
+  display: flex;
+  gap: 18px;
+  padding: 16px;
+  background: linear-gradient(180deg, #fcf4e3 0%, #f1dfc0 100%);
+  border: 2px solid #9e6f31;
+  border-radius: 12px;
+  box-shadow: 0 8px 22px rgba(24, 14, 6, 0.14);
+}
+
+.df-detail-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.df-brass-plate {
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #e5be67 0%, #b5822b 100%);
+  color: #241307;
+  border: 1px solid #7c5416;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.df-detail-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.df-detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.df-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ead4a6;
+  border: 1px solid #b18445;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #362112;
+}
+
+.df-badge.awakened {
+  background: #fef08a;
+  border-color: #ca8a04;
+}
+
+.df-jp-name {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  color: #6b4c2a;
+  font-weight: 600;
+}
+
+.df-desc {
+  margin: 0 0 12px;
+  line-height: 1.45;
+  font-size: 0.88rem;
+}
+
+.df-facts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.df-facts-grid small,
+.df-techniques-row small,
+.df-awakening-box small {
+  display: block;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: #704b24;
+  font-weight: 800;
+  margin-bottom: 3px;
+}
+
+.df-facts-grid p,
+.df-facts-grid ul {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.38;
+}
+
+.df-facts-grid ul {
+  padding-left: 16px;
+}
+
+.df-techniques-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.df-tech-chip {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #462814;
+  color: #f6d584;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.df-awakening-box {
+  padding: 8px 10px;
+  background: rgba(255, 250, 240, 0.75);
+  border: 1px solid #c9a66b;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.df-awakening-box p {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.df-spoiler-gate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: #8f2d24;
+  font-weight: 700;
+}
+
+.df-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.df-card {
+  padding: 12px;
+  background: linear-gradient(180deg, #faf0da 0%, #edd9b5 100%);
+  border: 1.5px solid #b18445;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.df-card.selected {
+  border-color: #462814;
+  box-shadow: 0 0 0 2px #d89b3c;
+}
+
+.df-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.df-card-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.df-plate-mini {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #462814;
+  color: #f6d584;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.df-prog-dot {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #ead4a6;
+  border: 1px solid #9d7238;
+  text-transform: capitalize;
+}
+
+.df-prog-dot.equipped {
+  background: #15803d;
+  color: #ffffff;
+  border-color: #14532d;
+}
+
+.df-card h3 {
+  margin: 4px 0 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+
+.df-card-sub {
+  margin: 0;
+  font-size: 0.72rem;
+  color: #704b24;
+  font-weight: 600;
+}
+
+.df-card-user {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #362112;
+}
+
+@media (max-width: 720px) {
+  .df-detail-panel {
+    flex-direction: column;
+  }
+
+  .df-facts-grid {
+    grid-template-columns: 1fr;
+  }
+}

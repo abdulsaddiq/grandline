@@ -1,16 +1,96 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { DevilFruitIllustration, HakiIllustration } from "../assets/illustrations";
+import { AlertTriangle, BookOpen, Eye, EyeOff, RotateCcw, Search, Sparkles } from "lucide-react";
+import { HakiIllustration } from "../assets/illustrations";
+import { CLASSIFICATION_ORDER, DEVIL_FRUITS } from "../data/devilFruits";
+import DevilFruitArt from "./world/DevilFruitArt";
 
 export default function EncyclopediaView({ powers, setPowers, showType, onOpenExam, onPowerAwaken, api }) {
   const reduced = useReducedMotion();
   const isHaki = showType === "haki";
-  const visible = powers.filter(p => p.type === (isHaki ? "haki" : "devil_fruit"));
-  const [selectedId, setSelectedId] = useState(null);
 
-  const selectedFruit = !isHaki
-    ? visible.find(p => p.id === selectedId) || visible.find(p => p.equipped) || visible[0]
-    : null;
+  // Encyclopedia state (Devil Fruits)
+  const [search, setSearch] = useState("");
+  const [classification, setClassification] = useState("All");
+  const [subClassification, setSubClassification] = useState("All");
+  const [awakeningFilter, setAwakeningFilter] = useState("All");
+  const [sortOrder, setSortOrder] = useState("default");
+  const [showSpoilers, setShowSpoilers] = useState(false);
+  const [revealedIds, setRevealedIds] = useState(() => new Set());
+  const [selectedFruitId, setSelectedFruitId] = useState("gomu");
+
+  const visibleHaki = powers.filter(p => p.type === "haki");
+
+  const powerMap = useMemo(() => {
+    const map = new Map();
+    powers.forEach(p => map.set(p.id, p));
+    return map;
+  }, [powers]);
+
+  const subClassifications = useMemo(() => {
+    const set = new Set(DEVIL_FRUITS.map(f => f.subClassification));
+    return ["All", ...Array.from(set)];
+  }, []);
+
+  const filteredFruits = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    let list = DEVIL_FRUITS.filter(fruit => {
+      if (classification !== "All" && fruit.classification !== classification) return false;
+      if (subClassification !== "All" && fruit.subClassification !== subClassification) return false;
+      if (awakeningFilter !== "All" && fruit.awakeningStatus !== awakeningFilter) return false;
+      if (!q) return true;
+      const haystack = [
+        fruit.name,
+        fruit.japaneseName,
+        fruit.classification,
+        fruit.subClassification,
+        fruit.description,
+        ...fruit.knownUsers,
+        ...fruit.formerUsers,
+        ...fruit.abilities,
+        ...fruit.notableTechniques,
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+
+    if (sortOrder === "az") {
+      list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sortOrder === "za") {
+      list = [...list].sort((a, b) => b.name.localeCompare(a.name));
+    }
+    return list;
+  }, [search, classification, subClassification, awakeningFilter, sortOrder]);
+
+  const selectedFruit = useMemo(
+    () => filteredFruits.find(f => f.id === selectedFruitId) || filteredFruits[0] || DEVIL_FRUITS[0],
+    [filteredFruits, selectedFruitId]
+  );
+
+  const hasActiveFilters =
+    search.trim() !== "" ||
+    classification !== "All" ||
+    subClassification !== "All" ||
+    awakeningFilter !== "All" ||
+    sortOrder !== "default";
+
+  const clearFilters = () => {
+    setSearch("");
+    setClassification("All");
+    setSubClassification("All");
+    setAwakeningFilter("All");
+    setSortOrder("default");
+  };
+
+  const toggleReveal = id => {
+    setRevealedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const equip = async power => {
     const willEquip = !power.equipped;
@@ -25,80 +105,27 @@ export default function EncyclopediaView({ powers, setPowers, showType, onOpenEx
     }
   };
 
-  return (
-    <main className={`content-page ${isHaki ? "haki-sanctuary" : "parchment-page"}`}>
-      <div className="page-heading">
-        <div>
-          <small>{isHaki ? "WILLPOWER DISCIPLINE" : "ANCIENT ARCHIVES"}</small>
-          <h1>{isHaki ? "Haki Training Grounds" : "Devil Fruit Encyclopedia"}</h1>
+  if (isHaki) {
+    return (
+      <main className="content-page haki-sanctuary">
+        <div className="page-heading">
+          <div>
+            <small>WILLPOWER DISCIPLINE</small>
+            <h1>Haki Training Grounds</h1>
+          </div>
         </div>
-        {!isHaki && <span className="archive-seal">GRAND LINE COMPENDIUM</span>}
-      </div>
 
-      {!isHaki && selectedFruit && (
-        <motion.section
-          key={selectedFruit.id}
-          className={`encyclopedia-detail fruit-theme-${selectedFruit.id}`}
-          initial={reduced ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25 }}
-        >
-          <div className="encyclopedia-art">
-            <DevilFruitIllustration id={selectedFruit.id} size={116} />
-          </div>
-          <div className="encyclopedia-info">
-            <div className="encyclopedia-meta">
-              <span>{selectedFruit.category}</span>
-              <b>{selectedFruit.rarity}</b>
-              <em className={`status-pill ${selectedFruit.status}`}>
-                {selectedFruit.equipped ? "Equipped" : selectedFruit.status}
-              </em>
-            </div>
-            <h2>{selectedFruit.name}</h2>
-            <p>{selectedFruit.description}</p>
-            <div className="encyclopedia-trait">
-              <small>TRAIT &amp; PERSONALITY</small>
-              <span>{selectedFruit.personality}</span>
-            </div>
-            <div className="encyclopedia-actions">
-              {selectedFruit.status === "locked" ? (
-                <button className="primary" onClick={() => onOpenExam(selectedFruit.id)}>
-                  Take Examination
-                </button>
-              ) : selectedFruit.status === "sealed" ? (
-                <button className="primary" onClick={() => onOpenExam(selectedFruit.id)}>
-                  Recover by Exam
-                </button>
-              ) : (
-                <button className={selectedFruit.equipped ? "outline" : "primary"} onClick={() => equip(selectedFruit)}>
-                  {selectedFruit.equipped ? "Unequip Fruit" : "Equip Fruit"}
-                </button>
-              )}
-            </div>
-          </div>
-        </motion.section>
-      )}
-
-      <div className={isHaki ? "haki-grid" : "encyclopedia-grid"}>
-        {visible.map(power => {
-          const isSelected = !isHaki && selectedFruit?.id === power.id;
-          return (
+        <div className="haki-grid">
+          {visibleHaki.map(power => (
             <motion.article
               key={power.id}
-              className={`power-card ${isHaki ? `haki-card haki-${power.id}` : `fruit-card fruit-theme-${power.id}`} ${
-                power.equipped ? "equipped" : ""
-              } ${isSelected ? "selected-card" : ""}`}
+              className={`power-card haki-card haki-${power.id} ${power.equipped ? "equipped" : ""}`}
               whileHover={reduced ? undefined : { y: -4 }}
-              onClick={!isHaki ? () => setSelectedId(power.id) : undefined}
             >
               <div className="power-visual">
-                {isHaki ? (
-                  <div className={`haki-aura haki-aura-${power.id}`}>
-                    <HakiIllustration id={power.id} size={76} />
-                  </div>
-                ) : (
-                  <DevilFruitIllustration id={power.id} size={80} />
-                )}
+                <div className={`haki-aura haki-aura-${power.id}`}>
+                  <HakiIllustration id={power.id} size={76} />
+                </div>
               </div>
               <div className="power-card-copy">
                 <div className="power-tags">
@@ -119,15 +146,278 @@ export default function EncyclopediaView({ powers, setPowers, showType, onOpenEx
                     </button>
                   ) : (
                     <button className={power.equipped ? "outline" : "primary"} onClick={() => equip(power)}>
-                      {power.equipped ? "Unequip" : "Equip power"}
+                      {power.equipped ? "Unequip" : "Equip"}
                     </button>
                   )}
                 </div>
               </div>
             </motion.article>
-          );
-        })}
+          ))}
+        </div>
+      </main>
+    );
+  }
+
+  const progressionPower = selectedFruit ? powerMap.get(selectedFruit.id) : null;
+  const isSpoilerGated =
+    selectedFruit?.spoilerLevel === "major" && !showSpoilers && !revealedIds.has(selectedFruit.id);
+
+  return (
+    <main className="content-page parchment-page df-encyclopedia">
+      <div className="page-heading">
+        <div>
+          <small>ANCIENT ARCHIVES · CANON COMPENDIUM</small>
+          <h1>Devil Fruit Encyclopedia</h1>
+        </div>
+        <div className="df-heading-actions">
+          <button
+            type="button"
+            className={`df-spoiler-toggle ${showSpoilers ? "active" : ""}`}
+            onClick={() => setShowSpoilers(s => !s)}
+          >
+            {showSpoilers ? <Eye size={14} /> : <EyeOff size={14} />}
+            <span>{showSpoilers ? "Major Spoilers Shown" : "Hide Major Spoilers"}</span>
+          </button>
+          <span className="archive-seal">{DEVIL_FRUITS.length} CANON FRUITS</span>
+        </div>
       </div>
+
+      {/* Search & Filter Toolbar */}
+      <section className="df-toolbar" aria-label="Encyclopedia Search and Filters">
+        <div className="df-search-box">
+          <Search size={16} />
+          <input
+            type="search"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Search fruit name, user (e.g. Luffy, Law), or ability..."
+            aria-label="Search Devil Fruits"
+          />
+        </div>
+
+        <div className="df-class-tabs" role="tablist" aria-label="Classification filter">
+          {CLASSIFICATION_ORDER.map(cls => (
+            <button
+              key={cls}
+              type="button"
+              role="tab"
+              aria-selected={classification === cls}
+              className={`df-class-tab ${classification === cls ? "active" : ""}`}
+              onClick={() => setClassification(cls)}
+            >
+              {cls}
+            </button>
+          ))}
+        </div>
+
+        <div className="df-select-row">
+          <select
+            value={subClassification}
+            onChange={e => setSubClassification(e.target.value)}
+            aria-label="Subclassification filter"
+          >
+            {subClassifications.map(sub => (
+              <option key={sub} value={sub}>
+                {sub === "All" ? "All Subclassifications" : sub}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={awakeningFilter}
+            onChange={e => setAwakeningFilter(e.target.value)}
+            aria-label="Awakening status filter"
+          >
+            <option value="All">All Awakening States</option>
+            <option value="Confirmed">Awakening Confirmed</option>
+            <option value="Unconfirmed">Awakening Unconfirmed</option>
+          </select>
+
+          <select
+            value={sortOrder}
+            onChange={e => setSortOrder(e.target.value)}
+            aria-label="Sort order"
+          >
+            <option value="default">Canon Order</option>
+            <option value="az">Name (A–Z)</option>
+            <option value="za">Name (Z–A)</option>
+          </select>
+
+          <span className="df-result-count">
+            {filteredFruits.length} of {DEVIL_FRUITS.length}
+          </span>
+
+          {hasActiveFilters && (
+            <button type="button" className="df-clear-btn" onClick={clearFilters}>
+              <RotateCcw size={13} /> Clear
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* Artifact Detail Panel */}
+      {selectedFruit && (
+        <motion.section
+          key={selectedFruit.id}
+          className={`df-detail-panel class-${selectedFruit.classification.toLowerCase()}`}
+          initial={reduced ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22 }}
+        >
+          <div className="df-detail-art">
+            <DevilFruitArt id={selectedFruit.id} size={112} />
+            <span className="df-brass-plate">{selectedFruit.classification}</span>
+          </div>
+
+          <div className="df-detail-body">
+            <div className="df-detail-badges">
+              <span className="df-badge">{selectedFruit.subClassification}</span>
+              <span className={`df-badge ${selectedFruit.awakeningStatus === "Confirmed" ? "awakened" : ""}`}>
+                <Sparkles size={12} /> Awakening: {selectedFruit.awakeningStatus}
+              </span>
+              <span className="df-badge">{selectedFruit.firstAppearance}</span>
+              {progressionPower ? (
+                <em className={`status-pill ${progressionPower.status}`}>
+                  {progressionPower.equipped ? "Equipped" : progressionPower.status}
+                </em>
+              ) : (
+                <span className="df-badge record-only">
+                  <BookOpen size={12} /> Encyclopedia Record
+                </span>
+              )}
+            </div>
+
+            <h2>{selectedFruit.name}</h2>
+            <p className="df-jp-name">{selectedFruit.japaneseName}</p>
+            <p className="df-desc">{selectedFruit.description}</p>
+
+            <div className="df-facts-grid">
+              <div>
+                <small>PHYSICAL APPEARANCE</small>
+                <p>{selectedFruit.appearance}</p>
+              </div>
+              <div>
+                <small>KNOWN USERS</small>
+                <p>
+                  <strong>Current:</strong>{" "}
+                  {selectedFruit.knownUsers.length ? selectedFruit.knownUsers.join(", ") : "None / Unknown"}
+                  {selectedFruit.formerUsers.length > 0 && (
+                    <>
+                      <br />
+                      <strong>Former:</strong> {selectedFruit.formerUsers.join(", ")}
+                    </>
+                  )}
+                </p>
+              </div>
+              <div>
+                <small>CORE ABILITIES</small>
+                <ul>
+                  {selectedFruit.abilities.map((ab, i) => (
+                    <li key={i}>{ab}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <small>LIMITATIONS &amp; WEAKNESSES</small>
+                <ul>
+                  {selectedFruit.limitations.map((lim, i) => (
+                    <li key={i}>{lim}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="df-techniques-row">
+              <small>NOTABLE TECHNIQUES:</small>
+              {selectedFruit.notableTechniques.map(t => (
+                <span key={t} className="df-tech-chip">
+                  {t}
+                </span>
+              ))}
+            </div>
+
+            <div className="df-awakening-box">
+              <small>AWAKENING ARCHIVE</small>
+              {isSpoilerGated ? (
+                <div className="df-spoiler-gate">
+                  <span>
+                    <AlertTriangle size={14} /> Major story spoiler hidden.
+                  </span>
+                  <button type="button" className="outline" onClick={() => toggleReveal(selectedFruit.id)}>
+                    Reveal Spoiler Details
+                  </button>
+                </div>
+              ) : (
+                <p>{selectedFruit.awakeningDescription}</p>
+              )}
+            </div>
+
+            {progressionPower && (
+              <div className="encyclopedia-actions">
+                {progressionPower.status === "locked" ? (
+                  <button className="primary" onClick={() => onOpenExam(progressionPower.id)}>
+                    Take Examination
+                  </button>
+                ) : progressionPower.status === "sealed" ? (
+                  <button className="primary" onClick={() => onOpenExam(progressionPower.id)}>
+                    Recover by Exam
+                  </button>
+                ) : (
+                  <button
+                    className={progressionPower.equipped ? "outline" : "primary"}
+                    onClick={() => equip(progressionPower)}
+                  >
+                    {progressionPower.equipped ? "Unequip Fruit" : "Equip Fruit"}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </motion.section>
+      )}
+
+      {/* Fruit Collection Grid */}
+      {filteredFruits.length === 0 ? (
+        <div className="df-empty-state">
+          <p>No Devil Fruits match your current search or filters.</p>
+          <button type="button" className="outline" onClick={clearFilters}>
+            Reset Filters
+          </button>
+        </div>
+      ) : (
+        <div className="df-grid">
+          {filteredFruits.map(fruit => {
+            const isSelected = selectedFruit?.id === fruit.id;
+            const prog = powerMap.get(fruit.id);
+            return (
+              <motion.article
+                key={fruit.id}
+                className={`df-card class-${fruit.classification.toLowerCase()} ${isSelected ? "selected" : ""}`}
+                whileHover={reduced ? undefined : { y: -3 }}
+                whileTap={reduced ? undefined : { scale: 0.99 }}
+                onClick={() => setSelectedFruitId(fruit.id)}
+              >
+                <div className="df-card-top">
+                  <DevilFruitArt id={fruit.id} size={64} />
+                  <div className="df-card-badges">
+                    <span className="df-plate-mini">{fruit.classification}</span>
+                    {prog && (
+                      <span className={`df-prog-dot ${prog.equipped ? "equipped" : prog.status}`}>
+                        {prog.equipped ? "Equipped" : prog.status}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <h3>{fruit.name}</h3>
+                <p className="df-card-sub">{fruit.subClassification}</p>
+                <p className="df-card-user">
+                  {fruit.knownUsers[0] || fruit.formerUsers[0] || "Unknown User"}
+                </p>
+              </motion.article>
+            );
+          })}
+        </div>
+      )}
     </main>
   );
 }

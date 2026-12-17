@@ -271,6 +271,12 @@ export default function App() {
         onClose={closeChat}
         onNewVoyage={startNewVoyage}
         powers={powers}
+        setPowers={setPowers}
+        onOpenExam={id => {
+          closeChat();
+          openExam(id);
+        }}
+        onPowerAwaken={handlePowerAwaken}
         setPage={handleNavigate}
         api={api}
         activeConversationId={activeConversationId}

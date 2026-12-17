@@ -95,6 +95,8 @@ export default function ChatView({
   onConversationChange,
   embedded = false,
   onLoadingChange,
+  externalAbility,
+  onAbilityChange,
 }) {
   const reduced = useReducedMotion();
   const equipped = powers.filter(p => p.equipped);
@@ -102,7 +104,9 @@ export default function ChatView({
   const [input, setInput] = useState("");
   const [conversationId, setConversationId] = useState(activeConversationId || null);
   const [loading, setLoading] = useState(false);
-  const [ability, setAbility] = useState(null);
+  const [internalAbility, setInternalAbility] = useState(null);
+  const ability = externalAbility !== undefined ? externalAbility : internalAbility;
+  const setAbility = onAbilityChange || setInternalAbility;
   const [pendingAttachments, setPendingAttachments] = useState([]);
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
   const [uploading, setUploading] = useState(false);

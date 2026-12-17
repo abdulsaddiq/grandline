@@ -58,7 +58,14 @@ export const WORLD_ASSETS = {
       },
     },
   },
-  devilFruits: {},
+  devilFruits: {
+    classifications: {
+      Paramecia: { accent: "#8b5cf6", frame: "#5b21b6", badge: "Paramecia" },
+      Zoan: { accent: "#d97706", frame: "#92400e", badge: "Zoan" },
+      Logia: { accent: "#0284c7", frame: "#075985", badge: "Logia" },
+    },
+    defaultArt: "procedural://fruit/default",
+  },
   hakiEffects: {},
   soundEffects: {},
 };

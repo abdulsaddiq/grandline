@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Plus, Radio, X } from "lucide-react";
+import { Plus, Radio, Sparkles, X } from "lucide-react";
 import ChatView from "../ChatView";
+import PowerSelectorPanel from "./PowerSelectorPanel";
 
 function DenDenMushiCrest({ active }) {
   return (
@@ -91,6 +92,9 @@ export default function CharacterChatOverlay({
   onClose,
   onNewVoyage,
   powers,
+  setPowers,
+  onOpenExam,
+  onPowerAwaken,
   setPage,
   api,
   activeConversationId,
@@ -99,6 +103,8 @@ export default function CharacterChatOverlay({
 }) {
   const reduced = useReducedMotion();
   const [aiLoading, setAiLoading] = useState(false);
+  const [activeAbility, setActiveAbility] = useState(null);
+  const [mobilePowersOpen, setMobilePowersOpen] = useState(false);
   const prevLoadingRef = useRef(false);
   const reactionTimerRef = useRef(null);
 
@@ -192,6 +198,15 @@ export default function CharacterChatOverlay({
         <div className="den-header-actions">
           <button
             type="button"
+            className="den-powers-toggle"
+            onClick={() => setMobilePowersOpen(o => !o)}
+            title="Toggle Power Selection"
+          >
+            <Sparkles size={15} />
+            <span>Powers</span>
+          </button>
+          <button
+            type="button"
             className="den-action-btn"
             onClick={onNewVoyage}
             title="Start New Voyage"
@@ -212,18 +227,33 @@ export default function CharacterChatOverlay({
         </div>
       </header>
 
-      {/* Existing ChatView preserved in full (kept mounted so conversation state persists on close/reopen) */}
-      <div className="den-chat-body">
-        <ChatView
-          key={chatSessionKey}
+      {/* Left-side Power Selection + Existing ChatView preserved in full */}
+      <div className="den-chat-workspace">
+        <PowerSelectorPanel
           powers={powers}
-          setPage={setPage}
+          setPowers={setPowers}
           api={api}
-          activeConversationId={activeConversationId}
-          onConversationChange={onConversationChange}
-          embedded
-          onLoadingChange={setAiLoading}
+          activeAbility={activeAbility}
+          onAbilityChange={setActiveAbility}
+          onOpenExam={onOpenExam}
+          onPowerAwaken={onPowerAwaken}
+          mobileOpen={mobilePowersOpen}
+          onCloseMobile={() => setMobilePowersOpen(false)}
         />
+        <div className="den-chat-body">
+          <ChatView
+            key={chatSessionKey}
+            powers={powers}
+            setPage={setPage}
+            api={api}
+            activeConversationId={activeConversationId}
+            onConversationChange={onConversationChange}
+            embedded
+            onLoadingChange={setAiLoading}
+            externalAbility={activeAbility}
+            onAbilityChange={setActiveAbility}
+          />
+        </div>
       </div>
     </motion.section>
   );
