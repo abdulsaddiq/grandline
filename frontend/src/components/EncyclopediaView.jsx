@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { AlertTriangle, BookOpen, Eye, EyeOff, RotateCcw, Search, Sparkles } from "lucide-react";
+import { AlertTriangle, BookOpen, ChevronDown, ChevronUp, Eye, EyeOff, RotateCcw, Search, Sparkles } from "lucide-react";
 import { HakiIllustration } from "../assets/illustrations";
 import { CLASSIFICATION_ORDER, DEVIL_FRUITS } from "../data/devilFruits";
 import {
@@ -23,6 +23,7 @@ export default function EncyclopediaView({ powers, setPowers, showType, onOpenEx
   const [showSpoilers, setShowSpoilers] = useState(false);
   const [revealedIds, setRevealedIds] = useState(() => new Set());
   const [selectedFruitId, setSelectedFruitId] = useState("gomu");
+  const [detailCollapsed, setDetailCollapsed] = useState(false);
   const [equipBusy, setEquipBusy] = useState(false);
   const [equipError, setEquipError] = useState("");
   const [hakiSection, setHakiSection] = useState("haki"); // "haki" | "other"
@@ -448,16 +449,31 @@ export default function EncyclopediaView({ powers, setPowers, showType, onOpenEx
         </div>
       </section>
 
-      {/* Artifact Detail Panel */}
+      {/* Artifact Detail Panel (Minimizable) */}
       {selectedFruit && (
         <motion.section
           key={selectedFruit.id}
-          className={`df-detail-panel class-${selectedFruit.classification.toLowerCase()}`}
+          className={`df-detail-panel class-${selectedFruit.classification.toLowerCase()} ${
+            detailCollapsed ? "is-collapsed" : ""
+          }`}
           initial={reduced ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22 }}
         >
-          <div className="df-detail-art">
+          <button
+            type="button"
+            className="df-collapse-btn"
+            onClick={() => setDetailCollapsed(c => !c)}
+            aria-expanded={!detailCollapsed}
+            title={detailCollapsed ? "Expand fruit details" : "Minimize fruit details"}
+          >
+            {detailCollapsed ? <ChevronDown size={15} /> : <ChevronUp size={15} />}
+            <span>{detailCollapsed ? `Expand: ${selectedFruit.name}` : "Minimize"}</span>
+          </button>
+
+          {!detailCollapsed && (
+            <>
+              <div className="df-detail-art">
             <div className="df-detail-plate">
               <DevilFruitArt id={selectedFruit.id} size={112} bitten={Boolean(progressionPower?.equipped)} />
             </div>
@@ -576,6 +592,8 @@ export default function EncyclopediaView({ powers, setPowers, showType, onOpenEx
               </div>
             )}
           </div>
+            </>
+          )}
         </motion.section>
       )}
 
@@ -601,7 +619,10 @@ export default function EncyclopediaView({ powers, setPowers, showType, onOpenEx
                 }`}
                 whileHover={reduced ? undefined : { y: -4 }}
                 whileTap={reduced ? undefined : { scale: 0.98 }}
-                onClick={() => setSelectedFruitId(fruit.id)}
+                onClick={() => {
+                  setSelectedFruitId(fruit.id);
+                  setDetailCollapsed(false);
+                }}
               >
                 <div className="df-plate-dish">
                   <div className="df-plate-inner">

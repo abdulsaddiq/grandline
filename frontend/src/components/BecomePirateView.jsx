@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { History, RotateCcw, Sparkles, Swords } from "lucide-react";
+import { History, RotateCcw, Sparkles, Swords, Trash2 } from "lucide-react";
 import { CHARACTERS } from "../data/charactersAndCrews";
+import CharacterPortrait from "./world/CharacterPortrait";
 
 export default function BecomePirateView({ powers = [], api }) {
   const reduced = useReducedMotion();
@@ -35,6 +36,13 @@ export default function BecomePirateView({ powers = [], api }) {
     setF1Custom([]);
     setF2Custom([]);
     setConditions("Standard Grand Line Duel");
+  };
+
+  const deleteBattle = async (e, id) => {
+    e.stopPropagation();
+    await api(`/battles/${id}`, { method: "DELETE" });
+    setHistory(h => h.filter(item => item.id !== id));
+    if (result?.id === id) setResult(null);
   };
 
   const startBattle = async () => {
@@ -75,6 +83,24 @@ export default function BecomePirateView({ powers = [], api }) {
           <RotateCcw size={14} /> Reset to Canon
         </button>
       </div>
+
+      {/* Duel Ground Arena */}
+      <section className="duel-arena-stage">
+        <div className="duel-pedestal left">
+          <CharacterPortrait id={f1.id} size={84} />
+          <strong>{f1.name}</strong>
+          <span>{f1.bounty}</span>
+        </div>
+        <div className="duel-vs-crest" aria-hidden="true">
+          <Swords size={22} />
+          <span>VS</span>
+        </div>
+        <div className="duel-pedestal right">
+          <CharacterPortrait id={f2.id} size={84} />
+          <strong>{f2.name}</strong>
+          <span>{f2.bounty}</span>
+        </div>
+      </section>
 
       {/* Battle Setup */}
       <section className="battle-setup-grid">
@@ -192,6 +218,15 @@ export default function BecomePirateView({ powers = [], api }) {
                   <h3>{item.fighter_1} vs {item.fighter_2}</h3>
                   <span className="df-card-sub">Click to reopen analysis</span>
                 </div>
+                <button
+                  type="button"
+                  className="outline"
+                  onClick={e => deleteBattle(e, item.id)}
+                  title="Delete battle record"
+                  aria-label="Delete battle record"
+                >
+                  <Trash2 size={13} />
+                </button>
               </article>
             ))}
           </div>

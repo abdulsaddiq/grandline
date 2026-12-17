@@ -227,9 +227,35 @@ export function ExamPage({ powers, setPowers, setPage, initialPowerId, onClearIn
 
 export function ProfilePage({ powers, api }) {
   const [profile, setProfile] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [draftName, setDraftName] = useState("");
+  const [draftTitle, setDraftTitle] = useState("");
+  const [saving, setSaving] = useState(false);
+
   useEffect(() => {
-    api("/profile").then(setProfile).catch(() => {});
+    api("/profile")
+      .then(p => {
+        setProfile(p);
+        setDraftName(p.username || "");
+        setDraftTitle(p.title || "");
+      })
+      .catch(() => {});
   }, [api]);
+
+  const saveProfile = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const updated = await api("/profile", {
+        method: "PATCH",
+        body: JSON.stringify({ username: draftName, title: draftTitle }),
+      });
+      setProfile(prev => ({ ...(prev || {}), ...updated }));
+      setEditing(false);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const unlockedPowers = powers.filter(p => p.status !== "locked");
 
@@ -249,8 +275,40 @@ export function ProfilePage({ powers, api }) {
           <UserRound size={58} strokeWidth={1.3} />
           <span className="wanted-stamp">{unlockedPowers.length > 0 ? "AWAKENED" : "ROOKIE"}</span>
         </div>
-        <h2 className="wanted-name">{profile?.username || "Straw Voyager"}</h2>
-        <p className="wanted-title">{profile?.title || "Rookie Navigator"}</p>
+        {editing ? (
+          <div className="wanted-edit-form">
+            <input
+              type="text"
+              value={draftName}
+              onChange={e => setDraftName(e.target.value)}
+              placeholder="Pirate Name"
+              aria-label="Pirate Name"
+            />
+            <input
+              type="text"
+              value={draftTitle}
+              onChange={e => setDraftTitle(e.target.value)}
+              placeholder="Epithet / Title"
+              aria-label="Epithet or Title"
+            />
+            <div className="wanted-edit-actions">
+              <button type="button" className="primary" disabled={saving} onClick={saveProfile}>
+                {saving ? "Saving..." : "Save Poster"}
+              </button>
+              <button type="button" className="outline" onClick={() => setEditing(false)}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <h2 className="wanted-name">{profile?.username || "Straw Voyager"}</h2>
+            <p className="wanted-title">{profile?.title || "Rookie Navigator"}</p>
+            <button type="button" className="outline wanted-edit-btn" onClick={() => setEditing(true)}>
+              Edit Poster
+            </button>
+          </>
+        )}
         <div className="wanted-bounty">
           <span>฿</span>
           <strong>{Number(profile?.bounty || 0).toLocaleString()}</strong>

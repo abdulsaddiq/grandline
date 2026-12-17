@@ -711,3 +711,30 @@ async def run_battle(request: BattleRequest, db: Session = Depends(get_db)):
         "winner": record.winner,
         "is_hypothetical": is_hypothetical,
     }
+
+
+@app.delete("/api/battles/{battle_id}")
+def delete_battle(battle_id: int, db: Session = Depends(get_db)):
+    row = db.query(BattleHistory).filter_by(id=battle_id).first()
+    if not row:
+        raise HTTPException(404, "Battle record not found")
+    db.delete(row)
+    db.commit()
+    return {"deleted": battle_id}
+
+
+class ProfileUpdateRequest(BaseModel):
+    username: str | None = None
+    title: str | None = None
+
+
+@app.patch("/api/profile")
+def update_profile(request: ProfileUpdateRequest, db: Session = Depends(get_db)):
+    user = ensure_user(db)
+    if request.username is not None and request.username.strip():
+        user.username = request.username.strip()[:48]
+    if request.title is not None and request.title.strip():
+        user.title = request.title.strip()[:64]
+    db.commit()
+    db.refresh(user)
+    return {"username": user.username, "title": user.title, "bounty": user.bounty}
