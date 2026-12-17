@@ -11,7 +11,7 @@ from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from .core.database import Base, engine, get_db, run_safe_migrations
-from .models import User, Inventory, ChatConversation, ChatMessage, Attachment, ExaminationAttempt, AdventureEvent
+from .models import User, Inventory, ChatConversation, ChatMessage, Attachment, ExaminationAttempt, AdventureEvent, BattleHistory
 from .data.catalog import ABILITIES, POWERS
 from .data.examinations import EXAMINATIONS
 from .services.ai_service import build_system_prompt, get_provider
@@ -159,7 +159,7 @@ def submit_exam(request: ExamSubmit, db: Session = Depends(get_db)):
         raise HTTPException(400, "All questions must be answered")
     correct = sum(1 for i, answer in enumerate(request.answers) if answer == rows[i][2])
     score = correct / len(rows) * 100
-    passed = score >= 50
+    passed = score >= 60
     db.add(ExaminationAttempt(power_id=request.power_id, score=score, passed=passed))
     if passed:
         power = db.query(Inventory).filter_by(power_id=request.power_id).first()
@@ -608,3 +608,106 @@ def chat_history(db: Session = Depends(get_db)):
             ],
         })
     return result
+
+
+class BattleRequest(BaseModel):
+    fighter_1: str
+    fighter_2: str
+    fighter_1_canon: list[str] = []
+    fighter_2_canon: list[str] = []
+    fighter_1_custom: list[str] = []
+    fighter_2_custom: list[str] = []
+    conditions: str = "Standard Grand Line Duel"
+
+
+@app.get("/api/battles")
+def list_battles(db: Session = Depends(get_db)):
+    rows = db.query(BattleHistory).order_by(BattleHistory.id.desc()).limit(25).all()
+    return [
+        {
+            "id": r.id,
+            "fighter_1": r.fighter_1,
+            "fighter_2": r.fighter_2,
+            "fighter_1_loadout": json.loads(r.fighter_1_loadout or "[]"),
+            "fighter_2_loadout": json.loads(r.fighter_2_loadout or "[]"),
+            "conditions": r.conditions,
+            "result_text": r.result_text,
+            "winner": r.winner,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in rows
+    ]
+
+
+@app.post("/api/battle")
+async def run_battle(request: BattleRequest, db: Session = Depends(get_db)):
+    # Validate custom power-ups against actual unlocked inventory
+    custom_ids = set(request.fighter_1_custom + request.fighter_2_custom)
+    if custom_ids:
+        owned = {
+            row.power_id
+            for row in db.query(Inventory).filter(Inventory.power_id.in_(custom_ids)).all()
+            if row.status == "unlocked"
+        }
+        missing = custom_ids - owned
+        if missing:
+            raise HTTPException(403, f"Custom power-ups must be unlocked first: {', '.join(sorted(missing))}")
+
+    is_hypothetical = bool(custom_ids)
+    mode_label = "Hypothetical Custom Matchup" if is_hypothetical else "Canon Matchup"
+
+    system_prompt = (
+        "You are an objective One Piece battle analyst. Analyze the matchup fairly using canon feats, "
+        "Haki, Devil Fruits, fighting styles, speed, durability, intelligence, and weaknesses. "
+        "Do not simply compare bounties. Clearly distinguish canon abilities from hypothetical user-assigned power-ups. "
+        "Do not claim your conclusion is official canon."
+    )
+    user_prompt = (
+        f"Matchup Type: {mode_label}\n"
+        f"Conditions: {request.conditions}\n\n"
+        f"Fighter 1: {request.fighter_1}\n"
+        f"- Canon Abilities: {', '.join(request.fighter_1_canon) or 'None listed'}\n"
+        f"- Hypothetical Custom Power-Ups: {', '.join(request.fighter_1_custom) or 'None'}\n\n"
+        f"Fighter 2: {request.fighter_2}\n"
+        f"- Canon Abilities: {', '.join(request.fighter_2_canon) or 'None listed'}\n"
+        f"- Hypothetical Custom Power-Ups: {', '.join(request.fighter_2_custom) or 'None'}\n\n"
+        "Provide:\n"
+        "1. Battle Title\n"
+        "2. Strength & Matchup Comparison\n"
+        "3. Advantages & Disadvantages\n"
+        "4. Detailed Battle Narrative\n"
+        "5. Winner, Reason for Victory, and Difficulty (Low/Mid/High/Extreme)"
+    )
+
+    provider = get_provider()
+    try:
+        result_text = await provider.generate(
+            messages=[{"role": "user", "content": user_prompt}],
+            system_prompt=system_prompt,
+        )
+    except Exception as exc:
+        raise HTTPException(502, f"AI Battle analysis failed: {exc}") from exc
+
+    winner = request.fighter_1 if request.fighter_1.lower() in result_text.lower() else request.fighter_2
+    record = BattleHistory(
+        fighter_1=request.fighter_1,
+        fighter_2=request.fighter_2,
+        fighter_1_loadout=json.dumps(request.fighter_1_canon + request.fighter_1_custom),
+        fighter_2_loadout=json.dumps(request.fighter_2_canon + request.fighter_2_custom),
+        conditions=request.conditions,
+        result_text=result_text,
+        winner=winner,
+    )
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+
+    return {
+        "id": record.id,
+        "fighter_1": record.fighter_1,
+        "fighter_2": record.fighter_2,
+        "conditions": record.conditions,
+        "result_text": record.result_text,
+        "winner": record.winner,
+        "is_hypothetical": is_hypothetical,
+    }

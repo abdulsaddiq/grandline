@@ -5,6 +5,8 @@ import IntroScreen from "./components/IntroScreen";
 import PowerAwakening from "./components/PowerAwakening";
 import SailmapView from "./components/SailmapView";
 import EncyclopediaView from "./components/EncyclopediaView";
+import CharactersView from "./components/CharactersView";
+import BecomePirateView from "./components/BecomePirateView";
 import { AdventurePage, ExamPage, InventoryPage, ProfilePage } from "./components/ProgressViews";
 import WorldEnvironment from "./components/world/WorldEnvironment";
 import WorldNavigation from "./components/world/WorldNavigation";
@@ -229,6 +231,12 @@ export default function App() {
                 onPowerAwaken={handlePowerAwaken}
                 api={api}
               />
+            )}
+            {page === "characters" && (
+              <CharactersView onNavigatePower={handleNavigate} />
+            )}
+            {page === "battle" && (
+              <BecomePirateView powers={powers} api={api} />
             )}
             {page === "inventory" && (
               <InventoryPage

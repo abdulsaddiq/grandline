@@ -86,3 +86,17 @@ class AdventureEvent(Base):
     detail: Mapped[str] = mapped_column(String)
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc))
 
+
+
+class BattleHistory(Base):
+    __tablename__ = "battle_history"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    fighter_1: Mapped[str] = mapped_column(String)
+    fighter_2: Mapped[str] = mapped_column(String)
+    fighter_1_loadout: Mapped[str] = mapped_column(Text, default="[]")
+    fighter_2_loadout: Mapped[str] = mapped_column(Text, default="[]")
+    conditions: Mapped[str] = mapped_column(String, default="Standard Grand Line Duel")
+    result_text: Mapped[str] = mapped_column(Text)
+    winner: Mapped[str] = mapped_column(String, default="Undecided")
+    created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc))

@@ -11,7 +11,9 @@ import {
   Package,
   Plus,
   Shield,
+  Swords,
   UserRound,
+  Users,
   X,
 } from "lucide-react";
 import { CompassRose } from "../../assets/illustrations";
@@ -21,6 +23,8 @@ const NAV_ITEMS = [
   { id: "sailmap", Icon: MapIcon, label: "Sailmap", subtitle: "Voyages" },
   { id: "fruits", Icon: Compass, label: "Devil Fruits", subtitle: "Encyclopedia" },
   { id: "haki", Icon: Shield, label: "Haki", subtitle: "Willpower" },
+  { id: "characters", Icon: Users, label: "Characters", subtitle: "Crews & Lore" },
+  { id: "battle", Icon: Swords, label: "Become a Pirate", subtitle: "Battle Arena" },
   { id: "inventory", Icon: Package, label: "Treasure Chest", subtitle: "Inventory" },
   { id: "exams", Icon: BookOpen, label: "Examinations", subtitle: "Trials" },
   { id: "log", Icon: History, label: "Captain's Log", subtitle: "Journal" },
