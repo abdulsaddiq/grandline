@@ -274,6 +274,7 @@ export default function App() {
         state={companionState}
         reaction={companionReaction}
         onWake={wakeAndOpenChat}
+        onClose={closeChat}
         chatRef={chatOverlayRef}
         hidden={page !== "chat"}
       />

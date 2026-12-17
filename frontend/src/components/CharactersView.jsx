@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Anchor, Search, Shield, Sparkles, Users } from "lucide-react";
 import { CHARACTERS, CREWS } from "../data/charactersAndCrews";
+import CharacterPortrait from "./world/CharacterPortrait";
 
 export default function CharactersView({ initialTab = "characters", onNavigatePower }) {
   const reduced = useReducedMotion();
@@ -114,6 +115,9 @@ export default function CharactersView({ initialTab = "characters", onNavigatePo
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2 }}
             >
+              <div className="df-detail-art">
+                <CharacterPortrait id={selectedChar.id} size={108} />
+              </div>
               <div className="df-detail-body">
                 <div className="df-detail-badges">
                   <span className="df-badge">{selectedChar.epithet}</span>
@@ -186,6 +190,7 @@ export default function CharactersView({ initialTab = "characters", onNavigatePo
                 whileHover={reduced ? undefined : { y: -3 }}
                 onClick={() => setSelectedCharId(c.id)}
               >
+                <CharacterPortrait id={c.id} size={52} />
                 <div className="haki-scroll-meta">
                   <span className="df-plate-mini">{c.category}</span>
                   <h3>{c.name}</h3>

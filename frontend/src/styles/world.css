@@ -2337,3 +2337,148 @@
     bottom: 72px;
   }
 }
+
+/* ==========================================================================
+   COMPLETE WORLD EXPERIENCE OVERHAUL — STABILITY, SAILMAP, PORTRAITS
+   ========================================================================== */
+
+/* Fix Devil Fruit / Page Shrinking Bug: lock workspace & content-page to full width */
+.world-workspace {
+  width: 100%;
+  min-width: 0;
+}
+
+.world-workspace > .content-page {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.df-detail-panel {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Allow clicking Luffy while holding to close chat */
+.companion-figure.clickable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* ---------- Sailmap Aged Parchment Styles ---------- */
+.sailmap-parchment {
+  position: relative;
+  overflow-y: auto;
+}
+
+.sailmap-chart-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sailmap-parchment > *:not(.sailmap-chart-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+.sailmap-toolbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.sailmap-archive-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #362112;
+  cursor: pointer;
+}
+
+.sailmap-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sailmap-group-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.88rem;
+  color: #5d3c1c;
+  border-bottom: 1.5px solid rgba(158, 111, 49, 0.4);
+  padding-bottom: 4px;
+  margin: 0 0 10px;
+}
+
+.sailmap-voyage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.sailmap-voyage-card {
+  padding: 12px;
+  background: linear-gradient(180deg, #fcf4e3 0%, #eedbb9 100%);
+  border: 1.5px solid #9e6f31;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(24, 14, 6, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sailmap-voyage-card.active {
+  border-color: #462814;
+  box-shadow: 0 0 0 2px #d89b3c;
+}
+
+.sailmap-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sailmap-date {
+  font-size: 0.7rem;
+  color: #6b4c2a;
+  font-weight: 600;
+}
+
+.sailmap-voyage-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.9rem;
+  color: #2b1d12;
+  cursor: pointer;
+}
+
+.sailmap-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sailmap-edit-row {
+  display: flex;
+  gap: 6px;
+}
+
+.sailmap-edit-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid #9e6f31;
+  background: #fffaf0;
+  color: #2b1d12;
+}

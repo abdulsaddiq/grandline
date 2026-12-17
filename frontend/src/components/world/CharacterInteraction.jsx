@@ -14,6 +14,7 @@ export default function CharacterInteraction({
   reaction = "idle", // "idle" | "sent" | "thinking" | "responded"
   companionId = "luffy",
   onWake,
+  onClose,
   chatRef,
   hidden = false,
 }) {
@@ -274,9 +275,24 @@ export default function CharacterInteraction({
           </motion.button>
         ) : (
           <motion.div
-            className={`companion-figure state-${state}`}
+            className={`companion-figure state-${state} ${isHolding ? "clickable" : ""}`}
             animate={bodyAnimate}
             transition={bodyTransition}
+            onClick={isHolding ? onClose : undefined}
+            role={isHolding ? "button" : undefined}
+            tabIndex={isHolding ? 0 : undefined}
+            aria-label={isHolding ? "Click Luffy to close Den Den Mushi chat" : undefined}
+            title={isHolding ? "Click Luffy to close chat" : undefined}
+            onKeyDown={
+              isHolding
+                ? e => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onClose?.();
+                    }
+                  }
+                : undefined
+            }
           >
             {characterSvg}
           </motion.div>
