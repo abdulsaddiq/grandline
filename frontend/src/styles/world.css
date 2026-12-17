@@ -1,0 +1,581 @@
+/* ==========================================================================
+   GRAND LINE — LIVING ONE PIECE WORLD (Stage 1: Environment & Navigation)
+   ========================================================================== */
+
+.world-shell {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+  color: #2b1d12;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+/* ---------- 1. Living Beach & Ocean Environment ---------- */
+.world-environment {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.world-sky {
+  position: absolute;
+  inset: 0 0 42% 0;
+  background: linear-gradient(
+    180deg,
+    #4fa8d6 0%,
+    #7ec8e8 48%,
+    #c9ecfa 82%,
+    #fde7b2 100%
+  );
+}
+
+.world-sun {
+  position: absolute;
+  top: 7%;
+  right: 16%;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7d6 0%, #ffd97d 55%, rgba(255, 217, 125, 0) 75%);
+  box-shadow: 0 0 60px rgba(255, 224, 130, 0.7);
+}
+
+.world-cloud {
+  position: absolute;
+  background: rgba(255, 253, 245, 0.82);
+  border-radius: 999px;
+  filter: blur(1px);
+  animation: cloudDrift 48s linear infinite;
+}
+
+.world-cloud::before,
+.world-cloud::after {
+  content: "";
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+}
+
+.world-cloud-1 {
+  top: 12%;
+  left: 10%;
+  width: 130px;
+  height: 36px;
+}
+.world-cloud-1::before { width: 58px; height: 58px; top: -24px; left: 20px; }
+.world-cloud-1::after { width: 42px; height: 42px; top: -16px; right: 20px; }
+
+.world-cloud-2 {
+  top: 20%;
+  left: 52%;
+  width: 160px;
+  height: 40px;
+  animation-duration: 64s;
+  animation-delay: -18s;
+}
+.world-cloud-2::before { width: 68px; height: 68px; top: -28px; left: 26px; }
+.world-cloud-2::after { width: 48px; height: 48px; top: -18px; right: 24px; }
+
+.world-cloud-3 {
+  top: 9%;
+  left: 76%;
+  width: 105px;
+  height: 30px;
+  animation-duration: 56s;
+  animation-delay: -32s;
+}
+.world-cloud-3::before { width: 44px; height: 44px; top: -18px; left: 16px; }
+
+/* Horizon & Distant Sailing Ship */
+.world-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 42%;
+  height: 120px;
+}
+
+.distant-island {
+  position: absolute;
+  left: 18%;
+  bottom: 0;
+  width: 210px;
+  height: 46px;
+  background: linear-gradient(180deg, #4b8a78 0%, #376c63 100%);
+  border-radius: 60% 45% 0 0;
+  opacity: 0.72;
+}
+
+.distant-ship {
+  position: absolute;
+  right: 22%;
+  bottom: -6px;
+  width: 150px;
+  height: 100px;
+  animation: shipBob 5.5s ease-in-out infinite;
+}
+
+.ship-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ship-flag {
+  transform-origin: 108px 24px;
+  animation: flagFlutter 2.4s ease-in-out infinite;
+}
+
+/* Layered Ocean Waves */
+.world-ocean {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22%;
+  height: 22%;
+  background: linear-gradient(180deg, #1b7fa8 0%, #15628a 55%, #2396b8 100%);
+  overflow: hidden;
+}
+
+.ocean-wave {
+  position: absolute;
+  left: -5%;
+  width: 110%;
+  height: 28px;
+  border-radius: 45%;
+  opacity: 0.45;
+}
+
+.ocean-wave-back {
+  top: 12%;
+  background: rgba(143, 224, 244, 0.32);
+  animation: waveSway 7s ease-in-out infinite;
+}
+
+.ocean-wave-mid {
+  top: 38%;
+  background: rgba(186, 240, 252, 0.28);
+  animation: waveSway 5.5s ease-in-out infinite reverse;
+}
+
+.ocean-wave-front {
+  bottom: 10%;
+  background: rgba(255, 250, 235, 0.38);
+  animation: waveSway 4.8s ease-in-out infinite;
+}
+
+.ocean-foam {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: linear-gradient(180deg, rgba(255, 250, 235, 0.65), rgba(255, 250, 235, 0));
+}
+
+/* Tropical Sandy Beach */
+.world-beach {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 23%;
+  background: linear-gradient(180deg, #f3d79e 0%, #e7c27d 45%, #d6aa63 100%);
+}
+
+.beach-shoreline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: linear-gradient(180deg, rgba(190, 148, 86, 0.35), transparent);
+}
+
+/* Swaying Palm Foliage */
+.world-palm-right {
+  position: absolute;
+  right: -12px;
+  bottom: 12%;
+  width: 220px;
+  height: 260px;
+  opacity: 0.92;
+}
+
+.palm-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.palm-fronds {
+  transform-origin: 135px 90px;
+  animation: palmSway 6s ease-in-out infinite;
+}
+
+/* Weathered Wooden Deck Foreground */
+.world-deck {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 54px;
+  background: linear-gradient(180deg, #6e4526 0%, #4e2f18 100%);
+  border-top: 3px solid #8c5a32;
+  box-shadow: 0 -4px 16px rgba(34, 18, 8, 0.35);
+}
+
+.deck-planks {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 96px,
+    rgba(34, 18, 8, 0.35) 96px,
+    rgba(34, 18, 8, 0.35) 98px
+  );
+}
+
+.deck-rope-rail {
+  position: absolute;
+  top: -7px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: repeating-linear-gradient(
+    45deg,
+    #c8a265,
+    #c8a265 6px,
+    #a57f45 6px,
+    #a57f45 12px
+  );
+  border-bottom: 1px solid rgba(58, 36, 16, 0.5);
+}
+
+/* ---------- 2. Physical Wooden Navigation Board ---------- */
+.world-nav-board {
+  position: relative;
+  z-index: 10;
+  width: 248px;
+  min-width: 248px;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: linear-gradient(180deg, #5d381e 0%, #462814 55%, #3a2010 100%);
+  border-right: 4px solid #7d4e29;
+  box-shadow: 6px 0 24px rgba(25, 14, 6, 0.38);
+  color: #f7ebd2;
+}
+
+.world-brand-plaque {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: linear-gradient(180deg, #f3e4c3 0%, #e4cda0 100%);
+  color: #362112;
+  border: 2px solid #9d7238;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #704b24;
+}
+
+.brass-compass-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #f3cd74 0%, #b9852c 100%);
+  color: #362112;
+  border: 1.5px solid #7c5416;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.brand-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-weight: 800;
+  font-size: 0.96rem;
+  letter-spacing: 0.06em;
+}
+
+.brand-sub {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #704b24;
+  font-weight: 600;
+}
+
+.parchment-voyage-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: linear-gradient(180deg, #d89b3c 0%, #b87922 100%);
+  color: #241307;
+  border: 1.5px solid #f5d28b;
+  border-radius: 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #5b3711;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.parchment-voyage-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.world-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.world-nav-plaque {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  text-align: left;
+  background: rgba(244, 228, 195, 0.1);
+  color: #f5e7cb;
+  border: 1px solid rgba(212, 174, 114, 0.28);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.15s ease, border-color 0.18s ease;
+}
+
+.world-nav-plaque:hover {
+  background: rgba(244, 228, 195, 0.2);
+  border-color: rgba(240, 200, 128, 0.55);
+  transform: translateX(2px);
+}
+
+.world-nav-plaque.active {
+  background: linear-gradient(180deg, #f3e4c3 0%, #e1c693 100%);
+  color: #2e1b0d;
+  border-color: #9e6f31;
+  box-shadow: 0 2px 0 #66421b;
+}
+
+.plaque-nail {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b98b44;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  flex-shrink: 0;
+}
+
+.plaque-icon {
+  flex-shrink: 0;
+}
+
+.plaque-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.plaque-label {
+  font-family: "Cinzel", Georgia, serif;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.plaque-sub {
+  font-size: 0.68rem;
+  opacity: 0.78;
+}
+
+.world-bounty-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(24, 13, 6, 0.45);
+  border: 1px solid rgba(212, 174, 114, 0.35);
+  border-radius: 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #f6d584;
+}
+
+/* ---------- 3. Main World Stage ---------- */
+.world-stage {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  padding: 18px 20px 58px;
+}
+
+.world-workspace {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  background: rgba(250, 241, 222, 0.9);
+  border: 2px solid #9d7238;
+  border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(24, 15, 7, 0.28);
+  overflow: hidden;
+  backdrop-filter: blur(4px);
+}
+
+/* ---------- 4. Mobile Navigation ---------- */
+.world-mobile-bar {
+  display: none;
+}
+
+.world-mobile-drawer {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .world-nav-board {
+    width: 210px;
+    min-width: 210px;
+  }
+}
+
+@media (max-width: 720px) {
+  .world-shell {
+    flex-direction: column;
+  }
+
+  .world-nav-board {
+    display: none;
+  }
+
+  .world-mobile-bar {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: linear-gradient(180deg, #5d381e 0%, #442613 100%);
+    border-bottom: 3px solid #7d4e29;
+    color: #f7ebd2;
+  }
+
+  .mobile-brand-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    color: #f7ebd2;
+    font-family: "Cinzel", Georgia, serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .mobile-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mobile-bounty-pill {
+    font-family: "Cinzel", Georgia, serif;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #f6d584;
+    background: rgba(24, 13, 6, 0.45);
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 174, 114, 0.35);
+  }
+
+  .mobile-menu-toggle {
+    background: rgba(244, 228, 195, 0.14);
+    border: 1px solid rgba(212, 174, 114, 0.4);
+    border-radius: 6px;
+    color: #f7ebd2;
+    padding: 6px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .world-mobile-drawer {
+    position: relative;
+    z-index: 19;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px;
+    background: linear-gradient(180deg, #4f2f19 0%, #3b2211 100%);
+    border-bottom: 3px solid #7d4e29;
+  }
+
+  .mobile-drawer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .world-stage {
+    padding: 10px 10px 56px;
+  }
+}
+
+/* ---------- 5. Subtle Animations & Reduced Motion ---------- */
+@keyframes cloudDrift {
+  0% { transform: translateX(-40px); }
+  50% { transform: translateX(40px); }
+  100% { transform: translateX(-40px); }
+}
+
+@keyframes shipBob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-5px) rotate(1.2deg); }
+}
+
+@keyframes flagFlutter {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50% { transform: skewY(-4deg) scaleX(0.92); }
+}
+
+@keyframes waveSway {
+  0%, 100% { transform: translateX(-1.5%) translateY(0); }
+  50% { transform: translateX(1.5%) translateY(3px); }
+}
+
+@keyframes palmSway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-cloud,
+  .distant-ship,
+  .ship-flag,
+  .ocean-wave,
+  .palm-fronds {
+    animation: none !important;
+  }
+}
