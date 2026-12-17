@@ -640,7 +640,7 @@ def list_battles(db: Session = Depends(get_db)):
 
 
 @app.post("/api/battle")
-async def run_battle(request: BattleRequest, db: Session = Depends(get_db)):
+def run_battle(request: BattleRequest, db: Session = Depends(get_db)):
     # Validate custom power-ups against actual unlocked inventory
     custom_ids = set(request.fighter_1_custom + request.fighter_2_custom)
     if custom_ids:
@@ -681,14 +681,30 @@ async def run_battle(request: BattleRequest, db: Session = Depends(get_db)):
 
     provider = get_provider()
     try:
-        result_text = await provider.generate(
+        raw_text = provider.generate(
             messages=[{"role": "user", "content": user_prompt}],
             system_prompt=system_prompt,
         )
     except Exception as exc:
         raise HTTPException(502, f"AI Battle analysis failed: {exc}") from exc
 
-    winner = request.fighter_1 if request.fighter_1.lower() in result_text.lower() else request.fighter_2
+    import re
+    result_text = re.sub(r"<think>.*?</think>", "", raw_text, flags=re.DOTALL).strip()
+    if not result_text:
+        raise HTTPException(502, "AI Battle analysis returned an empty response.")
+
+    winner = "Undecided"
+    for line in result_text.splitlines():
+        if "winner" in line.lower():
+            low = line.lower()
+            if request.fighter_1.lower() in low:
+                winner = request.fighter_1
+                break
+            if request.fighter_2.lower() in low:
+                winner = request.fighter_2
+                break
+    if winner == "Undecided":
+        winner = request.fighter_1 if request.fighter_1.lower() in result_text.lower() else request.fighter_2
     record = BattleHistory(
         fighter_1=request.fighter_1,
         fighter_2=request.fighter_2,
