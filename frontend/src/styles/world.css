@@ -2276,3 +2276,64 @@
     align-items: stretch;
   }
 }
+
+/* ---------- Physical Treasure Chest & Contents Popover ---------- */
+.chest-svg {
+  width: 28px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.chest-contents-popover {
+  position: fixed;
+  left: 254px;
+  bottom: 76px;
+  z-index: 26;
+  width: min(340px, calc(100vw - 32px));
+  background: linear-gradient(180deg, #5c371d 0%, #452714 100%);
+  border: 2.5px solid #d89b3c;
+  border-radius: 12px;
+  color: #f7ebd2;
+  box-shadow: 0 18px 40px rgba(18, 10, 4, 0.55);
+  overflow: hidden;
+}
+
+.chest-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  background: rgba(24, 13, 6, 0.45);
+  border-bottom: 1px solid rgba(212, 174, 114, 0.35);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.84rem;
+}
+
+.chest-close-btn {
+  background: none;
+  border: none;
+  color: #f7ebd2;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.chest-popover-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.78rem;
+}
+
+.chest-popover-body p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+@media (max-width: 720px) {
+  .chest-contents-popover {
+    left: 16px;
+    bottom: 72px;
+  }
+}

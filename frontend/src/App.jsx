@@ -265,6 +265,7 @@ export default function App() {
 
       <WorldObjects
         onNavigate={handleNavigate}
+        powers={powers}
         bounty={bounty}
         hidden={chatOpen || page !== "chat"}
       />
