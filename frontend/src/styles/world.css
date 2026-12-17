@@ -628,13 +628,13 @@
   line-height: 1.4;
 }
 
-/* ---------- Sleeping Companion ---------- */
+/* ---------- Sleeping & Holding Companion ---------- */
 .companion-anchor {
   position: fixed;
   right: 28px;
-  bottom: 18px;
-  z-index: 15;
-  pointer-events: auto;
+  bottom: 12px;
+  z-index: 28;
+  pointer-events: none;
 }
 
 .companion-trigger {
@@ -646,6 +646,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  pointer-events: auto;
+}
+
+.companion-figure {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  transform-origin: 90px 145px;
 }
 
 .companion-svg {
@@ -657,6 +667,34 @@
 .companion-breathing {
   transform-origin: 90px 120px;
   animation: companionBreathe 3.8s ease-in-out infinite;
+}
+
+.companion-holding-idle {
+  transform-origin: 90px 125px;
+  animation: companionHoldIdle 3.2s ease-in-out infinite;
+}
+
+.luffy-arms-layer,
+.luffy-hands-layer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.luffy-arms-layer {
+  z-index: 28;
+}
+
+.luffy-hands-layer {
+  z-index: 32;
+}
+
+.luffy-mobile-badge {
+  display: none;
+  flex-shrink: 0;
 }
 
 .companion-hint {
@@ -711,11 +749,11 @@
 /* ---------- Floating Den Den Mushi Overlay ---------- */
 .den-chat-overlay {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
+  right: 44px;
+  bottom: 162px;
   z-index: 30;
-  width: min(760px, calc(100vw - 292px));
-  height: min(78vh, 720px);
+  width: min(740px, calc(100vw - 316px));
+  height: min(calc(100vh - 186px), 620px);
   display: flex;
   flex-direction: column;
   background: linear-gradient(180deg, #5c371d 0%, #452714 100%);
@@ -879,9 +917,15 @@
 
 @media (max-width: 900px) {
   .den-chat-overlay {
-    width: calc(100vw - 242px);
+    width: calc(100vw - 258px);
+    height: min(calc(100vh - 170px), 580px);
+    right: 24px;
+    bottom: 146px;
+  }
+
+  .companion-anchor {
     right: 16px;
-    bottom: 16px;
+    bottom: 8px;
   }
 
   .companion-svg {
@@ -897,7 +941,8 @@
 
   .companion-anchor {
     right: 10px;
-    bottom: 12px;
+    bottom: 10px;
+    z-index: 15;
   }
 
   .companion-svg {
@@ -923,6 +968,12 @@
     border-bottom: none;
   }
 
+  .luffy-mobile-badge {
+    display: block;
+    width: 46px;
+    height: 34px;
+  }
+
   .den-action-btn span {
     display: none;
   }
@@ -944,6 +995,11 @@
   50% { transform: scaleY(1.022) translateY(-1px); }
 }
 
+@keyframes companionHoldIdle {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-2px) scaleY(1.015); }
+}
+
 @keyframes zzzFloat {
   0%, 100% { transform: translateY(0); opacity: 0.55; }
   50% { transform: translateY(-7px); opacity: 1; }
@@ -956,6 +1012,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .companion-breathing,
+  .companion-holding-idle,
   .companion-zzz span,
   .den-den-crest.transmitting .den-eye {
     animation: none !important;

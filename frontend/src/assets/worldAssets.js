@@ -42,8 +42,11 @@ export const WORLD_ASSETS = {
         role: "Straw Hat Captain",
         sleepPrompt: "Wake Luffy to open the Den Den Mushi",
         awakeLabel: "Shishishi! Ready to set sail!",
+        holdingLabel: "Gomu Gomu no... Den Den Mushi!",
         suppliedSleepingSrc: null,
         suppliedAwakeSrc: null,
+        suppliedHoldingSrc: null,
+        suppliedSurprisedSrc: null,
       },
       zoro: {
         name: "Roronoa Zoro",

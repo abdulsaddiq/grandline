@@ -30,7 +30,9 @@ export default function App() {
   const [page, setPage] = useState("chat");
   const [chatOpen, setChatOpen] = useState(false);
   const [companionState, setCompanionState] = useState("sleeping");
-  const wakeTimerRef = useRef(null);
+  const [companionReaction, setCompanionReaction] = useState("idle");
+  const animTimersRef = useRef([]);
+  const chatOverlayRef = useRef(null);
   const [powers, setPowers] = useState([]);
   const [bounty, setBounty] = useState(0);
   const [examPowerId, setExamPowerId] = useState(null);
@@ -38,11 +40,14 @@ export default function App() {
   const [activeConversationId, setActiveConversationId] = useState(null);
   const [chatSessionKey, setChatSessionKey] = useState(0);
 
-  useEffect(() => {
-    return () => {
-      if (wakeTimerRef.current) window.clearTimeout(wakeTimerRef.current);
-    };
+  const clearAnimTimers = useCallback(() => {
+    animTimersRef.current.forEach(id => window.clearTimeout(id));
+    animTimersRef.current = [];
   }, []);
+
+  useEffect(() => {
+    return () => clearAnimTimers();
+  }, [clearAnimTimers]);
 
   useEffect(() => {
     api("/powers").then(setPowers).catch(() => {});
@@ -76,32 +81,48 @@ export default function App() {
 
   const wakeAndOpenChat = useCallback(() => {
     setPage("chat");
-    if (chatOpen) return;
-    if (wakeTimerRef.current) window.clearTimeout(wakeTimerRef.current);
+    if (chatOpen || companionState === "waking" || companionState === "closing") return;
+    clearAnimTimers();
     if (reduced) {
-      setCompanionState("awake");
+      setCompanionState("holding");
       setChatOpen(true);
       return;
     }
     setCompanionState("waking");
-    wakeTimerRef.current = window.setTimeout(() => {
-      setCompanionState("awake");
+    const openTimer = window.setTimeout(() => {
       setChatOpen(true);
-    }, 280);
-  }, [chatOpen, reduced]);
+    }, 180);
+    const settleTimer = window.setTimeout(() => {
+      setCompanionState("holding");
+    }, 540);
+    animTimersRef.current = [openTimer, settleTimer];
+  }, [chatOpen, companionState, clearAnimTimers, reduced]);
 
   const closeChat = useCallback(() => {
-    if (wakeTimerRef.current) window.clearTimeout(wakeTimerRef.current);
+    if (!chatOpen || companionState === "closing" || companionState === "waking") return;
+    clearAnimTimers();
+    if (reduced) {
+      setChatOpen(false);
+      setCompanionState("sleeping");
+      setCompanionReaction("idle");
+      return;
+    }
+    setCompanionState("closing");
     setChatOpen(false);
-    setCompanionState("sleeping");
-  }, []);
+    const sleepTimer = window.setTimeout(() => {
+      setCompanionState("sleeping");
+      setCompanionReaction("idle");
+    }, 720);
+    animTimersRef.current = [sleepTimer];
+  }, [chatOpen, companionState, clearAnimTimers, reduced]);
 
   const returnToWorld = useCallback(() => {
-    if (wakeTimerRef.current) window.clearTimeout(wakeTimerRef.current);
+    clearAnimTimers();
     setChatOpen(false);
     setCompanionState("sleeping");
+    setCompanionReaction("idle");
     setPage("chat");
-  }, []);
+  }, [clearAnimTimers]);
 
   const handleNavigate = useCallback(
     (nextPage) => {
@@ -109,13 +130,15 @@ export default function App() {
         wakeAndOpenChat();
         return;
       }
-      if (chatOpen) {
+      if (chatOpen || companionState !== "sleeping") {
+        clearAnimTimers();
         setChatOpen(false);
         setCompanionState("sleeping");
+        setCompanionReaction("idle");
       }
       setPage(nextPage);
     },
-    [chatOpen, wakeAndOpenChat]
+    [chatOpen, companionState, clearAnimTimers, wakeAndOpenChat]
   );
 
   const startNewVoyage = useCallback(() => {
@@ -233,12 +256,18 @@ export default function App() {
 
       <CharacterInteraction
         state={companionState}
+        reaction={companionReaction}
         onWake={wakeAndOpenChat}
-        hidden={chatOpen || page !== "chat"}
+        chatRef={chatOverlayRef}
+        hidden={page !== "chat"}
       />
 
       <CharacterChatOverlay
         open={chatOpen && page === "chat"}
+        companionState={companionState}
+        reaction={companionReaction}
+        onReactionChange={setCompanionReaction}
+        overlayRef={chatOverlayRef}
         onClose={closeChat}
         onNewVoyage={startNewVoyage}
         powers={powers}
